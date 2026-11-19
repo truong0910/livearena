@@ -1,0 +1,12 @@
+{
+  "common": { "method": "WebcastChatMessage", "msgId": "7400000000000000001", "roomId": "7399999999999999999", "createTime": "1731990000123" },
+  "user": {
+    "id": "6800000000000000001",
+    "displayId": "meo.map",
+    "nickname": "Mèo Mập <script>alert(1)</script>",
+    "avatarThumb": { "urlList": ["https://p16-sign-va.tiktokcdn.com/avatar/abc~100x100.webp", "https://p19-sign.tiktokcdn-us.com/avatar/abc.jpeg"] }
+  },
+  "userIdentity": { "isFollowerOfAnchor": true, "isModeratorOfAnchor": false, "isSubscriberOfAnchor": false, "isAnchor": false },
+  "content": "!nhay đi mọi người",
+  "contentLanguage": "vi"
+}

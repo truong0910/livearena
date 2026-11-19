@@ -1,0 +1,6 @@
+{
+  "common": { "msgId": "7400000000000000201", "createTime": "1731990003000" },
+  "user": { "id": "6800000000000000003", "displayId": "tra.sua", "nickname": "Trà Sữa" },
+  "giftId": "11046", "repeatCount": 1, "repeatEnd": 0, "groupId": "0",
+  "gift": { "id": "11046", "name": "Galaxy", "diamondCount": 1000, "type": 2, "combo": false, "image": { "urlList": ["https://p16-webcast.tiktokcdn.com/img/galaxy.png"] } }
+}

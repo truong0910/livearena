@@ -1,0 +1,31 @@
+{
+  "name": "livearena",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Nền tảng game tương tác cho TikTok LIVE chạy trên máy streamer",
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,dashboard,overlay -c blue,magenta,green \"pnpm --filter @livearena/server dev\" \"pnpm --filter @livearena/dashboard dev\" \"pnpm --filter @livearena/overlay dev\"",
+    "build": "pnpm -r --filter ./apps/** build",
+    "start": "pnpm --filter @livearena/server start",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@livearena/config": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.0.0",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

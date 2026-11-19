@@ -1,0 +1,26 @@
+[
+  {
+    "common": { "msgId": "7400000000000000101", "createTime": "1731990001000" },
+    "user": { "id": "6800000000000000002", "displayId": "banh.bao", "nickname": "Bánh Bao" },
+    "giftId": "5655", "repeatCount": 1, "repeatEnd": 0, "groupId": "1731990001000001", "comboCount": 1,
+    "gift": { "id": "5655", "name": "Rose", "diamondCount": 1, "type": 1, "combo": true, "image": { "urlList": ["https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/rose.png~tplv-obj.webp"] } }
+  },
+  {
+    "common": { "msgId": "7400000000000000102", "createTime": "1731990001300" },
+    "user": { "id": "6800000000000000002", "displayId": "banh.bao", "nickname": "Bánh Bao" },
+    "giftId": "5655", "repeatCount": 2, "repeatEnd": 0, "groupId": "1731990001000001", "comboCount": 2,
+    "gift": { "id": "5655", "name": "Rose", "diamondCount": 1, "type": 1, "combo": true }
+  },
+  {
+    "common": { "msgId": "7400000000000000103", "createTime": "1731990001600" },
+    "user": { "id": "6800000000000000002", "displayId": "banh.bao", "nickname": "Bánh Bao" },
+    "giftId": "5655", "repeatCount": 5, "repeatEnd": 0, "groupId": "1731990001000001", "comboCount": 5,
+    "gift": { "id": "5655", "name": "Rose", "diamondCount": 1, "type": 1, "combo": true }
+  },
+  {
+    "common": { "msgId": "7400000000000000104", "createTime": "1731990002900" },
+    "user": { "id": "6800000000000000002", "displayId": "banh.bao", "nickname": "Bánh Bao" },
+    "giftId": "5655", "repeatCount": 5, "repeatEnd": 1, "groupId": "1731990001000001", "comboCount": 5,
+    "gift": { "id": "5655", "name": "Rose", "diamondCount": 1, "type": 1, "combo": true, "image": { "urlList": ["https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/rose.png~tplv-obj.webp"] } }
+  }
+]

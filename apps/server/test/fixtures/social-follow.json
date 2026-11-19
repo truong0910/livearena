@@ -1,0 +1,6 @@
+{
+  "common": { "msgId": "7400000000000000401", "createTime": "1731990005000", "displayText": { "key": "pm_main_follow_message_viewer_2" } },
+  "user": { "id": "6800000000000000005", "displayId": "gau.truc", "nickname": "Gấu Trúc" },
+  "action": "1",
+  "followCount": "1001"
+}

@@ -1,0 +1,9 @@
+dist
+node_modules
+data
+pnpm-lock.yaml
+playwright-report
+test-results
+.remember
+PROMPT_LiveArena.md
+apps/server/test/fixtures
