@@ -106,7 +106,16 @@ export class Fireworks {
       const a = (k / n) * Math.PI * 2 + Math.random() * 0.2;
       const v = speed * (0.55 + Math.random() * 0.45);
       const life = 1.1 + Math.random() * 0.8;
-      this.spawn(r.x, r.y, Math.cos(a) * v, Math.sin(a) * v, life, k % 3 ? c1 : c2, 0.8 + r.scale * 0.15, 1.6);
+      this.spawn(
+        r.x,
+        r.y,
+        Math.cos(a) * v,
+        Math.sin(a) * v,
+        life,
+        k % 3 ? c1 : c2,
+        0.8 + r.scale * 0.15,
+        1.6,
+      );
     }
   }
 

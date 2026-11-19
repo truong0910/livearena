@@ -62,4 +62,5 @@ export interface RawRoomUser {
   totalUser?: string;
 }
 
-export type RawEventName = 'chat' | 'gift' | 'like' | 'follow' | 'share' | 'member' | 'roomUser' | 'streamEnd';
+export type RawEventName =
+  'chat' | 'gift' | 'like' | 'follow' | 'share' | 'member' | 'roomUser' | 'streamEnd';

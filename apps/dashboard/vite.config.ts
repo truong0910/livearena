@@ -8,6 +8,7 @@ const SERVER = `http://127.0.0.1:${process.env.PORT ?? 4173}`;
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    host: '127.0.0.1',
     port: 5173,
     strictPort: true,
     proxy: {

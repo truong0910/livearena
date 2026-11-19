@@ -43,7 +43,9 @@ export function registerImageProxy(app: FastifyInstance, fetchImpl: typeof fetch
   app.get('/img', async (req, reply) => {
     const raw = (req.query as { url?: unknown }).url;
     const url = typeof raw === 'string' ? isAllowedImageUrl(raw) : null;
-    void reply.header('X-Content-Type-Options', 'nosniff').header('Content-Security-Policy', "default-src 'none'");
+    void reply
+      .header('X-Content-Type-Options', 'nosniff')
+      .header('Content-Security-Policy', "default-src 'none'");
     if (!url) return reply.status(400).send({ error: 'URL ảnh không được phép' });
 
     const key = url.toString();

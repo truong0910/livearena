@@ -34,7 +34,15 @@ export function Button({
 }
 
 /** Khối nội dung phẳng: viền 1px, tiêu đề tách bằng đường kẻ. Không bóng đổ, không lồng nhau. */
-export function Card({ title, actions, children }: { title?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+export function Card({
+  title,
+  actions,
+  children,
+}: {
+  title?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="rounded-panel border border-line bg-panel">
       {(title || actions) && (

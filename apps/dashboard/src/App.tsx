@@ -138,7 +138,9 @@ export function App() {
         <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-5 py-2.5">
           <h2 className="text-[17px] font-semibold text-ink">{current.label}</h2>
           {status && <OnAirStrip status={status} />}
-          {!live.connected && state && <span className="text-[12px] text-warn md:hidden">Mất kết nối server</span>}
+          {!live.connected && state && (
+            <span className="text-[12px] text-warn md:hidden">Mất kết nối server</span>
+          )}
         </header>
 
         <main className="max-w-6xl space-y-4 p-5">

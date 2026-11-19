@@ -43,7 +43,9 @@ async function main(): Promise<void> {
     showStatus(`Không có game "${gameId}". Kiểm tra lại URL overlay trong Dashboard.`);
     return;
   }
-  const transparent = params.has('transparent') ? params.get('transparent') === '1' : manifest.transparentByDefault;
+  const transparent = params.has('transparent')
+    ? params.get('transparent') === '1'
+    : manifest.transparentByDefault;
 
   const app = new Application();
   await app.init({
@@ -83,7 +85,8 @@ async function main(): Promise<void> {
   new OverlaySocket(url, {
     onState(s) {
       socketState = s;
-      if (s === 'unauthorized') showStatus('Token overlay không hợp lệ hoặc đã đổi. Hãy copy lại URL từ Dashboard.');
+      if (s === 'unauthorized')
+        showStatus('Token overlay không hợp lệ hoặc đã đổi. Hãy copy lại URL từ Dashboard.');
       else if (debug && s === 'closed') showStatus('Mất kết nối server, đang thử lại...');
       else showStatus(null);
     },

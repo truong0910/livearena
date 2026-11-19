@@ -1,11 +1,4 @@
-import type {
-  Badge,
-  GameAction,
-  LiveUser,
-  OverlayConfig,
-  RoomSnapshot,
-  TopEntry,
-} from '@livearena/shared';
+import type { Badge, GameAction, LiveUser, OverlayConfig, RoomSnapshot, TopEntry } from '@livearena/shared';
 
 interface Player {
   user: LiveUser;

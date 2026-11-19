@@ -1,7 +1,9 @@
 import { Container, Graphics, Rectangle, Sprite, Texture, type Renderer } from 'pixi.js';
 
 /** Bảng màu nhân vật (tự chọn, không dùng tài sản có bản quyền). */
-export const PALETTE = [0xff4d6d, 0x4dd4ff, 0xffd166, 0x06d6a0, 0xb388ff, 0xff9f1c, 0xf72585, 0x90e0ef] as const;
+export const PALETTE = [
+  0xff4d6d, 0x4dd4ff, 0xffd166, 0x06d6a0, 0xb388ff, 0xff9f1c, 0xf72585, 0x90e0ef,
+] as const;
 const SKINS = [0xf9d3b4, 0xe8b48a, 0xc68863, 0x8d5a3b] as const;
 
 export interface Art {
@@ -86,11 +88,17 @@ export function createArt(renderer: Renderer): Art {
     ),
   );
   const arm = PALETTE.map((c) =>
-    atlas.add(new Graphics().roundRect(-9, 0, 18, 64, 9).fill(shade(c, 0.85)).circle(0, 60, 11).fill(SKINS[0])),
+    atlas.add(
+      new Graphics().roundRect(-9, 0, 18, 64, 9).fill(shade(c, 0.85)).circle(0, 60, 11).fill(SKINS[0]),
+    ),
   );
   const leg = PALETTE.map((c) =>
     atlas.add(
-      new Graphics().roundRect(-11, 0, 22, 72, 10).fill(shade(c, 0.45)).roundRect(-13, 62, 30, 14, 7).fill(0x222222),
+      new Graphics()
+        .roundRect(-11, 0, 22, 72, 10)
+        .fill(shade(c, 0.45))
+        .roundRect(-13, 62, 30, 14, 7)
+        .fill(0x222222),
     ),
   );
   const face = PALETTE.map((_, i) =>
@@ -106,7 +114,9 @@ export function createArt(renderer: Renderer): Art {
         .stroke({ color: 0x222222, width: 5 }),
     ),
   );
-  const star = atlas.add(new Graphics().star(0, 0, 5, 26, 12).fill(0xffd700).stroke({ color: 0xffffff, width: 3 }));
+  const star = atlas.add(
+    new Graphics().star(0, 0, 5, 26, 12).fill(0xffd700).stroke({ color: 0xffffff, width: 3 }),
+  );
   const crown = atlas.add(
     new Graphics()
       .poly([-34, 18, -40, -18, -18, 2, 0, -26, 18, 2, 40, -18, 34, 18])

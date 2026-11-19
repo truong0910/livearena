@@ -82,7 +82,12 @@ export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: (
     >
       <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo loại">
         {LIVE_EVENT_TYPES.map((t) => (
-          <button key={t} onClick={() => toggleType(t)} aria-pressed={types.has(t)} className={chipCls(types.has(t))}>
+          <button
+            key={t}
+            onClick={() => toggleType(t)}
+            aria-pressed={types.has(t)}
+            className={chipCls(types.has(t))}
+          >
             {TYPE_LABEL[t]}
           </button>
         ))}
@@ -100,7 +105,10 @@ export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: (
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState title="Chưa có sự kiện" hint="Kết nối TikTok LIVE hoặc dùng màn Giả lập để tạo sự kiện thử." />
+        <EmptyState
+          title="Chưa có sự kiện"
+          hint="Kết nối TikTok LIVE hoặc dùng màn Giả lập để tạo sự kiện thử."
+        />
       ) : (
         <ul className="max-h-[68vh] overflow-y-auto rounded-ctl border border-line" data-testid="event-feed">
           {visible.map(({ event: e, filtered }) => (

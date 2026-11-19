@@ -47,16 +47,33 @@ afterEach(() => vi.useRealTimers());
 
 describe('classifyError', () => {
   it('phân loại đúng các lỗi của thư viện', () => {
-    expect(classifyError(new UserOfflineError('offline'))).toMatchObject({ code: 'not_live', retryable: false });
-    expect(classifyError(new SignatureRateLimitError(undefined, 'too many', { headers: {} } as never))).toMatchObject({ code: 'rate_limited', retryable: true });
-    expect(classifyError(new SignAPIError('Sign Error' as never, undefined, undefined, 'x'))).toMatchObject({ code: 'sign_error' });
-    expect(classifyError(new InvalidResponseCompositeError({} as never, 'Failed to retrieve Room ID'))).toMatchObject({
+    expect(classifyError(new UserOfflineError('offline'))).toMatchObject({
+      code: 'not_live',
+      retryable: false,
+    });
+    expect(
+      classifyError(new SignatureRateLimitError(undefined, 'too many', { headers: {} } as never)),
+    ).toMatchObject({ code: 'rate_limited', retryable: true });
+    expect(classifyError(new SignAPIError('Sign Error' as never, undefined, undefined, 'x'))).toMatchObject({
+      code: 'sign_error',
+    });
+    expect(
+      classifyError(new InvalidResponseCompositeError({} as never, 'Failed to retrieve Room ID')),
+    ).toMatchObject({
       code: 'user_not_found',
       retryable: false,
     });
-    expect(classifyError(new ConnectTimeoutError('timeout'))).toMatchObject({ code: 'network', retryable: true });
-    expect(classifyError(Object.assign(new Error('x'), { code: 'ENOTFOUND' }))).toMatchObject({ code: 'network' });
-    expect(classifyError(new SchemaDecodeError('bad proto'))).toMatchObject({ code: 'protocol', retryable: true });
+    expect(classifyError(new ConnectTimeoutError('timeout'))).toMatchObject({
+      code: 'network',
+      retryable: true,
+    });
+    expect(classifyError(Object.assign(new Error('x'), { code: 'ENOTFOUND' }))).toMatchObject({
+      code: 'network',
+    });
+    expect(classifyError(new SchemaDecodeError('bad proto'))).toMatchObject({
+      code: 'protocol',
+      retryable: true,
+    });
     expect(classifyError(new Error('Unexpected server response: 403'))).toMatchObject({ code: 'protocol' });
     expect(classifyError('weird')).toMatchObject({ code: 'unknown' });
   });
@@ -73,7 +90,11 @@ describe('TikTokProvider', () => {
     const { p, conns, events } = provider([async () => ({ roomId: '1' })]);
     await p.connect({ username: 'abc' });
     expect(p.status()).toBe('live');
-    conns[0]!.emit('chat', { common: { msgId: '1' }, user: { id: '9', displayId: 'x', nickname: 'X' }, content: 'hi' });
+    conns[0]!.emit('chat', {
+      common: { msgId: '1' },
+      user: { id: '9', displayId: 'x', nickname: 'X' },
+      content: 'hi',
+    });
     expect(events).toMatchObject([{ type: 'chat', text: 'hi', source: 'tiktok' }]);
   });
 

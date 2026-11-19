@@ -88,6 +88,10 @@ describe('RoomState', () => {
   it('snapshot chứa top và energy', () => {
     const r = new RoomState('dance-floor', cfg);
     r.apply({ type: 'top', entries: [{ user: u('a'), diamonds: 5 }] }, 0);
-    expect(r.snapshot()).toMatchObject({ game: 'dance-floor', top: [{ diamonds: 5 }], energy: { value: 0, max: 10 } });
+    expect(r.snapshot()).toMatchObject({
+      game: 'dance-floor',
+      top: [{ diamonds: 5 }],
+      energy: { value: 0, max: 10 },
+    });
   });
 });

@@ -21,7 +21,12 @@ function overlayUrl(game: GameInfo, token: string, o: Opts): string {
 }
 
 function GameCard({ game, token, connected }: { game: GameInfo; token: string; connected: number }) {
-  const [o, setO] = useState<Opts>({ transparent: game.transparentByDefault, debug: false, sound: false, chat: true });
+  const [o, setO] = useState<Opts>({
+    transparent: game.transparentByDefault,
+    debug: false,
+    sound: false,
+    chat: true,
+  });
   const [copied, setCopied] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
   const url = overlayUrl(game, token, o);
@@ -49,7 +54,11 @@ function GameCard({ game, token, connected }: { game: GameInfo; token: string; c
         <div className="min-w-0 flex-1 space-y-4">
           <p className="text-[13px] text-ink-3">{game.description}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Toggle checked={o.transparent} onChange={(v) => setO({ ...o, transparent: v })} label="Nền trong suốt" />
+            <Toggle
+              checked={o.transparent}
+              onChange={(v) => setO({ ...o, transparent: v })}
+              label="Nền trong suốt"
+            />
             <Toggle checked={o.sound} onChange={(v) => setO({ ...o, sound: v })} label="Âm thanh" />
             <Toggle checked={o.debug} onChange={(v) => setO({ ...o, debug: v })} label="Hiện FPS" />
             {game.id === 'alerts' && (
@@ -143,12 +152,15 @@ export function OverlayPage({
           <div>
             <dt className="font-medium text-ink">OBS</dt>
             <dd className="mt-0.5 text-ink-2">
-              Sources → Browser → dán URL. Width 1080, Height 1920, FPS 60. Tắt “Shutdown source when not visible”.
+              Sources → Browser → dán URL. Width 1080, Height 1920, FPS 60. Tắt “Shutdown source when not
+              visible”.
             </dd>
           </div>
           <div>
             <dt className="font-medium text-ink">TikTok LIVE Studio</dt>
-            <dd className="mt-0.5 text-ink-2">Thêm nguồn → Link (hoặc Web) → dán URL → kéo vừa khung dọc 9:16.</dd>
+            <dd className="mt-0.5 text-ink-2">
+              Thêm nguồn → Link (hoặc Web) → dán URL → kéo vừa khung dọc 9:16.
+            </dd>
           </div>
           <div>
             <dt className="font-medium text-ink">Bảo mật</dt>

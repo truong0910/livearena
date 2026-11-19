@@ -1,6 +1,15 @@
 import { createHash } from 'node:crypto';
 import type { EventSource, LiveEvent, LiveEventOf, LiveUser } from '@livearena/shared';
-import type { RawBase, RawChat, RawCommon, RawEventName, RawGift, RawImage, RawLike, RawRoomUser } from './raw';
+import type {
+  RawBase,
+  RawChat,
+  RawCommon,
+  RawEventName,
+  RawGift,
+  RawImage,
+  RawLike,
+  RawRoomUser,
+} from './raw';
 
 /** Cập nhật quà trước khi gộp combo (xem GiftStreakTracker). */
 export interface GiftUpdate {

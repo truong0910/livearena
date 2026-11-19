@@ -21,7 +21,9 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 export function ConnectPage({ status, onStatus }: { status: HubStatus; onStatus: (s: HubStatus) => void }) {
   const t = status.tiktok;
-  const [username, setUsername] = useState(() => t.username ?? localStorage.getItem('livearena.username') ?? '');
+  const [username, setUsername] = useState(
+    () => t.username ?? localStorage.getItem('livearena.username') ?? '',
+  );
   const [busy, setBusy] = useState<'connect' | 'disconnect' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -79,7 +81,12 @@ export function ConnectPage({ status, onStatus }: { status: HubStatus; onStatus:
               </div>
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="primary" loading={busy === 'connect'} disabled={!username.trim()}>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={busy === 'connect'}
+                disabled={!username.trim()}
+              >
                 Kết nối
               </Button>
               <Button
@@ -101,16 +108,19 @@ export function ConnectPage({ status, onStatus }: { status: HubStatus; onStatus:
             <p className="text-[14px] font-medium text-[#f0c9a3]">{t.error.message}</p>
             {t.retry && (
               <p className="mt-1 text-[13px] text-warn">
-                Tự thử lại lần {t.retry.attempt}/{t.retry.max} sau khoảng {Math.ceil(t.retry.nextInMs / 1000)} giây.
+                Tự thử lại lần {t.retry.attempt}/{t.retry.max} sau khoảng {Math.ceil(t.retry.nextInMs / 1000)}{' '}
+                giây.
               </p>
             )}
-            {t.error.detail && <p className="mt-2 font-mono text-[11px] break-all text-ink-3">{t.error.detail}</p>}
+            {t.error.detail && (
+              <p className="mt-2 font-mono text-[11px] break-all text-ink-3">{t.error.detail}</p>
+            )}
           </section>
         )}
 
         <p className="text-[13px] text-ink-3">
-          Chưa live? Mở màn <span className="text-ink-2">Giả lập</span> để bắn sự kiện thử và xem overlay chạy mà không
-          cần TikTok.
+          Chưa live? Mở màn <span className="text-ink-2">Giả lập</span> để bắn sự kiện thử và xem overlay chạy
+          mà không cần TikTok.
         </p>
       </div>
 
@@ -121,11 +131,17 @@ export function ConnectPage({ status, onStatus }: { status: HubStatus; onStatus:
           </Row>
           <Row label="Kênh">{t.username ? `@${t.username}` : <span className="text-ink-3">—</span>}</Row>
           <Row label="Người xem">
-            <span className="tnum">{t.viewerCount?.toLocaleString('vi-VN') ?? <span className="text-ink-3">—</span>}</span>
+            <span className="tnum">
+              {t.viewerCount?.toLocaleString('vi-VN') ?? <span className="text-ink-3">—</span>}
+            </span>
           </Row>
           <Row label="Thời lượng">
             <span className="tnum font-mono text-[12px]">
-              {t.status === 'live' && t.liveSince ? duration(now - t.liveSince) : <span className="text-ink-3">—</span>}
+              {t.status === 'live' && t.liveSince ? (
+                duration(now - t.liveSince)
+              ) : (
+                <span className="text-ink-3">—</span>
+              )}
             </span>
           </Row>
           <Row label="Mã phiên">

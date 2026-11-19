@@ -12,7 +12,13 @@ export class SoundFx {
     }
   }
 
-  private tone(freq: number, start: number, dur: number, type: OscillatorType = 'triangle', gain = 0.15): void {
+  private tone(
+    freq: number,
+    start: number,
+    dur: number,
+    type: OscillatorType = 'triangle',
+    gain = 0.15,
+  ): void {
     const ctx = this.audio();
     if (!ctx) return;
     const t0 = ctx.currentTime + start;

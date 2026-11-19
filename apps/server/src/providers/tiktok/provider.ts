@@ -27,7 +27,16 @@ export interface TikTokProviderOptions {
   now?: () => number;
 }
 
-const RAW_EVENTS: readonly RawEventName[] = ['chat', 'gift', 'like', 'follow', 'share', 'member', 'roomUser', 'streamEnd'];
+const RAW_EVENTS: readonly RawEventName[] = [
+  'chat',
+  'gift',
+  'like',
+  'follow',
+  'share',
+  'member',
+  'roomUser',
+  'streamEnd',
+];
 
 let signConfigured = false;
 
@@ -167,7 +176,11 @@ export class TikTokProvider implements EventProvider {
       'Kết nối TikTok thất bại',
     );
     if (!retryable || this.attempt >= max) {
-      this.setState({ status: error.code === 'not_live' ? 'offline' : 'error', username, error: publicError });
+      this.setState({
+        status: error.code === 'not_live' ? 'offline' : 'error',
+        username,
+        error: publicError,
+      });
       return;
     }
     const delay = backoffDelay(this.attempt);

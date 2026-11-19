@@ -36,7 +36,8 @@ function escapeRegex(s: string): string {
 /** Cắt bớt chuỗi quá dài từ người xem (không escape ở đây: overlay/dashboard không render HTML). */
 function clip(e: LiveEvent): LiveEvent {
   if (!('user' in e)) return e;
-  const user = e.user.nickname.length > MAX_NICK ? { ...e.user, nickname: e.user.nickname.slice(0, MAX_NICK) } : e.user;
+  const user =
+    e.user.nickname.length > MAX_NICK ? { ...e.user, nickname: e.user.nickname.slice(0, MAX_NICK) } : e.user;
   if (e.type === 'chat') return { ...e, user, text: e.text.slice(0, MAX_TEXT) };
   return { ...e, user };
 }
@@ -77,7 +78,10 @@ export class Hub {
     this.tiktok.on((e) => this.ingest(e));
     this.simulator.on((e) => this.ingest(e));
     for (const g of GAMES) {
-      this.games.set(g.id, new GameRuntime(g, store.getRules(g.id), this.settings, this.settings.maxActionsPerSec));
+      this.games.set(
+        g.id,
+        new GameRuntime(g, store.getRules(g.id), this.settings, this.settings.maxActionsPerSec),
+      );
     }
     const top = store.topGifters(this.sessionId);
     this.lastTopJson = JSON.stringify(top);

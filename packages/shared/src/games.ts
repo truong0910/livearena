@@ -28,7 +28,11 @@ export const GAMES: readonly GameManifest[] = [
     supportedActions: ['joinFloor', 'dance', 'addEnergy', 'firework', 'spotlight', 'badge'],
     defaultRules: rules([
       { when: { type: 'chat' }, do: { action: 'joinFloor' } },
-      { when: { type: 'chat', textMatches: '^!nhay' }, do: { action: 'dance', style: 'random' }, cooldownSec: 3 },
+      {
+        when: { type: 'chat', textMatches: '^!nhay' },
+        do: { action: 'dance', style: 'random' },
+        cooldownSec: 3,
+      },
       { when: { type: 'like' }, do: { action: 'addEnergy', amountPerLike: 1 } },
       { when: { type: 'gift', minDiamonds: 1 }, do: { action: 'firework', scaleByDiamonds: true } },
       { when: { type: 'gift', minDiamonds: 99 }, do: { action: 'spotlight', seconds: 5 } },

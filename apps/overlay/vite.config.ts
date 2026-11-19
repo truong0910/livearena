@@ -9,6 +9,8 @@ const SERVER = `http://127.0.0.1:${process.env.PORT ?? 4173}`;
 export default defineConfig({
   base: '/overlay/',
   server: {
+    // 127.0.0.1 tường minh: trên Windows "localhost" có thể chỉ bind IPv6 (::1) khiến proxy từ dashboard bị từ chối.
+    host: '127.0.0.1',
     port: 5174,
     strictPort: true,
     proxy: {

@@ -21,14 +21,15 @@ export class Store {
 
   private getKey(key: string): string | undefined {
     const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
-      | { value: string }
-      | undefined;
+      { value: string } | undefined;
     return row?.value;
   }
 
   private setKey(key: string, value: string): void {
     this.db
-      .prepare('INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .prepare(
+        'INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      )
       .run(key, value);
   }
 
@@ -56,7 +57,8 @@ export class Store {
   }
 
   getRules(game: string): RuleSet {
-    const row = this.db.prepare('SELECT json FROM rules WHERE game = ?').get(game) as { json: string } | undefined;
+    const row = this.db.prepare('SELECT json FROM rules WHERE game = ?').get(game) as
+      { json: string } | undefined;
     if (row) {
       const parsed = RuleSet.safeParse(JSON.parse(row.json));
       if (parsed.success) return parsed.data;
@@ -79,16 +81,19 @@ export class Store {
 
   /** Phiên hiện tại (chưa kết thúc); tạo mới nếu chưa có. */
   currentSession(): number {
-    const row = this.db.prepare('SELECT id FROM sessions WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1').get() as
-      | { id: number }
-      | undefined;
+    const row = this.db
+      .prepare('SELECT id FROM sessions WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1')
+      .get() as { id: number } | undefined;
     return row?.id ?? this.startSession(null);
   }
 
   startSession(username: string | null): number {
     const now = Date.now();
     this.db.prepare('UPDATE sessions SET ended_at = ? WHERE ended_at IS NULL').run(now);
-    return Number(this.db.prepare('INSERT INTO sessions(username, started_at) VALUES (?, ?)').run(username, now).lastInsertRowid);
+    return Number(
+      this.db.prepare('INSERT INTO sessions(username, started_at) VALUES (?, ?)').run(username, now)
+        .lastInsertRowid,
+    );
   }
 
   recordStats(sessionId: number, e: LiveEvent): void {
@@ -135,7 +140,12 @@ export class Store {
     return this.leaderboard('session', sessionId, n)
       .filter((r) => r.diamonds > 0)
       .map((r) => ({
-        user: { id: r.userId, uniqueId: r.uniqueId, nickname: r.nickname, ...(r.avatarUrl ? { avatarUrl: r.avatarUrl } : {}) },
+        user: {
+          id: r.userId,
+          uniqueId: r.uniqueId,
+          nickname: r.nickname,
+          ...(r.avatarUrl ? { avatarUrl: r.avatarUrl } : {}),
+        },
         diamonds: r.diamonds,
       }));
   }
@@ -150,7 +160,9 @@ export class Store {
   pruneEventLog(now = Date.now()): void {
     this.db.prepare('DELETE FROM event_log WHERE ts < ?').run(now - EVENT_LOG_MAX_AGE_MS);
     this.db
-      .prepare('DELETE FROM event_log WHERE id <= (SELECT id FROM event_log ORDER BY id DESC LIMIT 1 OFFSET ?)')
+      .prepare(
+        'DELETE FROM event_log WHERE id <= (SELECT id FROM event_log ORDER BY id DESC LIMIT 1 OFFSET ?)',
+      )
       .run(EVENT_LOG_MAX_ROWS);
   }
 }

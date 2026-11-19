@@ -53,7 +53,12 @@ export function classifyError(err: unknown): ClassifiedError {
   const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
 
   if (err instanceof InvalidUniqueIdError) {
-    return { code: 'invalid_username', message: 'Username không hợp lệ. Hãy nhập đúng tên sau dấu @.', detail, retryable: false };
+    return {
+      code: 'invalid_username',
+      message: 'Username không hợp lệ. Hãy nhập đúng tên sau dấu @.',
+      detail,
+      retryable: false,
+    };
   }
   if (err instanceof UserOfflineError) {
     return {
@@ -80,10 +85,14 @@ export function classifyError(err: unknown): ClassifiedError {
       retryable: true,
     };
   }
-  if (err instanceof InvalidResponseCompositeError || (err instanceof InvalidResponseError && msg.includes('room id'))) {
+  if (
+    err instanceof InvalidResponseCompositeError ||
+    (err instanceof InvalidResponseError && msg.includes('room id'))
+  ) {
     return {
       code: 'user_not_found',
-      message: 'Không tìm thấy phòng LIVE của username này. Kiểm tra lại username (có thể TikTok đang chặn tạm thời).',
+      message:
+        'Không tìm thấy phòng LIVE của username này. Kiểm tra lại username (có thể TikTok đang chặn tạm thời).',
       detail,
       retryable: false,
     };
@@ -104,7 +113,12 @@ export function classifyError(err: unknown): ClassifiedError {
       retryable: true,
     };
   }
-  return { code: 'unknown', message: 'Lỗi không xác định khi kết nối TikTok. Xem log server để biết chi tiết.', detail, retryable: true };
+  return {
+    code: 'unknown',
+    message: 'Lỗi không xác định khi kết nối TikTok. Xem log server để biết chi tiết.',
+    detail,
+    retryable: true,
+  };
 }
 
 function isNetwork(e: unknown): boolean {

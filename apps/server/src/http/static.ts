@@ -17,12 +17,20 @@ function resolveBase(): string {
  * Bản production: phục vụ dashboard tại / và overlay tại /overlay/ trên cùng một cổng.
  * Khi dev, Vite phục vụ hai app này nên thư mục dist có thể chưa tồn tại.
  */
-export async function registerStatic(app: FastifyInstance, dashboardDir = DASHBOARD_DIST, overlayDir = OVERLAY_DIST) {
+export async function registerStatic(
+  app: FastifyInstance,
+  dashboardDir = DASHBOARD_DIST,
+  overlayDir = OVERLAY_DIST,
+) {
   const hasDashboard = existsSync(dashboardDir);
   const hasOverlay = existsSync(overlayDir);
   if (hasDashboard) await app.register(fastifyStatic, { root: dashboardDir, prefix: '/', wildcard: false });
   if (hasOverlay) {
-    await app.register(fastifyStatic, { root: overlayDir, prefix: '/overlay/', decorateReply: !hasDashboard });
+    await app.register(fastifyStatic, {
+      root: overlayDir,
+      prefix: '/overlay/',
+      decorateReply: !hasDashboard,
+    });
   }
   app.setNotFoundHandler((req, reply) => {
     const path = req.url.split('?')[0] ?? '';

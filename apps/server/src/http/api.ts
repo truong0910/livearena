@@ -25,7 +25,9 @@ class HttpError extends Error {
 function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T> {
   const r = schema.safeParse(data);
   if (!r.success) {
-    const msg = r.error.issues.map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message)).join('; ');
+    const msg = r.error.issues
+      .map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message))
+      .join('; ');
     throw new HttpError(400, msg);
   }
   return r.data;
@@ -35,7 +37,8 @@ const GameParam = z.object({ game: z.string().refine((g) => !!findGame(g), 'Game
 
 export function registerApi(app: FastifyInstance, hub: Hub, store: Store): void {
   app.setErrorHandler((err, req, reply) => {
-    const status = err instanceof HttpError ? err.statusCode : (err as { statusCode?: number }).statusCode ?? 500;
+    const status =
+      err instanceof HttpError ? err.statusCode : ((err as { statusCode?: number }).statusCode ?? 500);
     if (status >= 500) req.log.error({ err }, 'Lỗi xử lý request');
     void reply.status(status).send({ error: status >= 500 ? 'Lỗi máy chủ' : (err as Error).message });
   });
@@ -43,7 +46,10 @@ export function registerApi(app: FastifyInstance, hub: Hub, store: Store): void 
   /** Dashboard trên chính máy streamer lấy admin token tự động. */
   app.get('/api/bootstrap', async (req) => {
     if (!isLocalRequest(req.socket.remoteAddress, req.headers.host)) {
-      throw new HttpError(403, 'Chỉ truy cập được từ máy chạy server. Hãy mở link dashboard có ?token= in trong console.');
+      throw new HttpError(
+        403,
+        'Chỉ truy cập được từ máy chạy server. Hãy mở link dashboard có ?token= in trong console.',
+      );
     }
     return { adminToken: store.getToken('adminToken') };
   });
@@ -122,7 +128,10 @@ export function registerApi(app: FastifyInstance, hub: Hub, store: Store): void 
     });
 
     api.get('/api/leaderboard', async (req) => {
-      const { scope } = parse(z.object({ scope: z.enum(['session', 'total']).default('session') }), req.query);
+      const { scope } = parse(
+        z.object({ scope: z.enum(['session', 'total']).default('session') }),
+        req.query,
+      );
       return { scope, sessionId: hub.sessionId, rows: store.leaderboard(scope, hub.sessionId, 50) };
     });
 

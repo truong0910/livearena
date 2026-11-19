@@ -122,7 +122,9 @@ export function RulesPage({
               aria-selected={g.id === game}
               onClick={() => setGame(g.id)}
               className={`h-8 rounded-ctl border px-3 text-[13px] font-medium transition-colors ${
-                g.id === game ? 'border-line-strong bg-raised text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
+                g.id === game
+                  ? 'border-line-strong bg-raised text-ink'
+                  : 'border-transparent text-ink-3 hover:text-ink-2'
               }`}
             >
               {g.name}
@@ -146,7 +148,9 @@ export function RulesPage({
         )}
         {all && !jsonMode && (
           <div className="mt-2 space-y-2">
-            {draft.length === 0 && <EmptyState title="Chưa có luật" hint="Thêm luật để sự kiện tác động lên game." />}
+            {draft.length === 0 && (
+              <EmptyState title="Chưa có luật" hint="Thêm luật để sự kiện tác động lên game." />
+            )}
             {draft.map((r, i) => (
               <RuleRow
                 key={i}
@@ -160,7 +164,10 @@ export function RulesPage({
               variant="ghost"
               disabled={!actions.length}
               onClick={() =>
-                update([...draft, { enabled: true, when: { type: 'chat' }, do: defaultDo(actions[0]!), cooldownSec: 0 }])
+                update([
+                  ...draft,
+                  { enabled: true, when: { type: 'chat' }, do: defaultDo(actions[0]!), cooldownSec: 0 },
+                ])
               }
             >
               <IconPlus />

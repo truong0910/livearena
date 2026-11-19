@@ -32,7 +32,8 @@ export class OverlaySocket {
       this.attempt = 0;
       this.h.onState('open');
       this.pingTimer = setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ v: 1, kind: 'ping', payload: { t: Date.now() } }));
+        if (ws.readyState === WebSocket.OPEN)
+          ws.send(JSON.stringify({ v: 1, kind: 'ping', payload: { t: Date.now() } }));
       }, 15_000);
     };
     ws.onmessage = (ev) => {

@@ -45,11 +45,17 @@ describe('SQLite Store', () => {
     const ev = (e: Record<string, unknown>, i: number) => ({ ...e, ...base, id: `e${i}` }) as LiveEvent;
     s.recordStats(s1, ev({ type: 'chat', user: user('a'), text: 'x' }, 1));
     s.recordStats(s1, ev({ type: 'like', user: user('a'), count: 7 }, 2));
-    s.recordStats(s1, ev({ type: 'gift', user: user('b'), giftId: 1, giftName: 'Rose', diamonds: 50, count: 50 }, 3));
+    s.recordStats(
+      s1,
+      ev({ type: 'gift', user: user('b'), giftId: 1, giftName: 'Rose', diamonds: 50, count: 50 }, 3),
+    );
     const s2 = s.startSession('streamer');
     expect(s2).toBeGreaterThan(s1);
     expect(s.currentSession()).toBe(s2);
-    s.recordStats(s2, ev({ type: 'gift', user: user('a'), giftId: 2, giftName: 'Galaxy', diamonds: 1000, count: 1 }, 4));
+    s.recordStats(
+      s2,
+      ev({ type: 'gift', user: user('a'), giftId: 2, giftName: 'Galaxy', diamonds: 1000, count: 1 }, 4),
+    );
     expect(s.leaderboard('session', s2).map((r) => [r.userId, r.diamonds])).toEqual([['a', 1000]]);
     const total = s.leaderboard('total', s2);
     expect(total.map((r) => [r.userId, r.diamonds, r.comments, r.likes])).toEqual([
@@ -65,7 +71,14 @@ describe('SQLite Store', () => {
     const id = s.currentSession();
     const old = Date.now() - 8 * 24 * 3600 * 1000;
     s.logEvent(id, { type: 'chat', id: 'old', ts: old, source: 'tiktok', user: user('a'), text: 'cũ' });
-    s.logEvent(id, { type: 'chat', id: 'new', ts: Date.now(), source: 'tiktok', user: user('a'), text: 'mới' });
+    s.logEvent(id, {
+      type: 'chat',
+      id: 'new',
+      ts: Date.now(),
+      source: 'tiktok',
+      user: user('a'),
+      text: 'mới',
+    });
     s.pruneEventLog();
     expect((db.prepare('SELECT COUNT(*) AS n FROM event_log').get() as { n: number }).n).toBe(1);
   });

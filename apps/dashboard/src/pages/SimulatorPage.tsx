@@ -72,8 +72,8 @@ export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatu
       <ErrorBox message={error} />
       <Card title="Bắn sự kiện giả">
         <p className="mb-4 max-w-[70ch] text-[13px] text-ink-3">
-          Sự kiện giả đi qua đúng đường xử lý như sự kiện thật (luật chơi, hàng đợi, overlay) và có thể dùng song song
-          khi đang live.
+          Sự kiện giả đi qua đúng đường xử lý như sự kiện thật (luật chơi, hàng đợi, overlay) và có thể dùng
+          song song khi đang live.
         </p>
         <div className="space-y-3">
           {GROUPS.map((g) => (

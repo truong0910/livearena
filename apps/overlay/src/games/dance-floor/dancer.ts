@@ -36,7 +36,8 @@ export class Dancer {
     lastActive: number,
     animateIn: boolean,
   ) {
-    const ci = Math.abs([...user.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)) % art.torso.length;
+    const ci =
+      Math.abs([...user.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)) % art.torso.length;
     this.lastActive = lastActive;
     const shadow = new Sprite(art.shadow);
     shadow.anchor.set(0.5);

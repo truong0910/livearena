@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+data
+.env
+.git
+.remember
+.impeccable
+playwright-report
+test-results
+*.log

@@ -54,7 +54,10 @@ export class Hud {
     this.topPanel.position.set(60, 250);
     const title = new Text({ text: 'TOP QUÀ', style: style(30, '#ffd700') });
     title.position.set(20, 12);
-    this.topPanel.addChild(new Graphics().roundRect(0, 0, 440, 210, 24).fill({ color: 0x1a0b2e, alpha: 0.7 }), title);
+    this.topPanel.addChild(
+      new Graphics().roundRect(0, 0, 440, 210, 24).fill({ color: 0x1a0b2e, alpha: 0.7 }),
+      title,
+    );
     for (let i = 0; i < 3; i++) {
       const dot = new Graphics().circle(36, 78 + i * 50, 16).fill(MEDALS[i]!);
       const row = new Text({ text: '', style: { ...style(28), stroke: { color: '#000000', width: 5 } } });
@@ -135,7 +138,9 @@ export class Hud {
     const target = this.energy / this.energyMax;
     if (Math.abs(target - this.energyShown) > 0.001 || this.boomLeft > 0) {
       this.energyShown =
-        this.energyShown < 0 ? target : this.energyShown + (target - this.energyShown) * Math.min(1, dtMs / 150);
+        this.energyShown < 0
+          ? target
+          : this.energyShown + (target - this.energyShown) * Math.min(1, dtMs / 150);
       const w = this.width - 180;
       const color = this.boomLeft > 0 ? (Math.floor(timeSec * 8) % 2 ? 0xff2d95 : 0xffe066) : 0xff4d6d;
       this.bar

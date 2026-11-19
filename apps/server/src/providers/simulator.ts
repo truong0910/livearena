@@ -4,16 +4,61 @@ import { GiftStreakTracker } from './tiktok/giftStreak';
 import { normalize } from './tiktok/normalize';
 
 const NAMES = [
-  'Mèo Mập', 'Bánh Bao', 'Trà Sữa', 'Cún Con', 'Gấu Trúc', 'Hạt Tiêu', 'Kẹo Dẻo', 'Bắp Rang', 'Sóc Nâu',
-  'Cà Rốt', 'Mít Ướt', 'Nấm Lùn', 'Dưa Hấu', 'Bơ Sáp', 'Chuối Chiên', 'Xoài Non', 'Rau Má', 'Ốc Sên',
-  'Thỏ Ngọc', 'Cá Viên', 'Bông Gòn', 'Mây Trắng', 'Sao Băng', 'Gió Lốc', 'Sấm Sét', 'Lá Me', 'Hoa Sữa',
-  'Bé Na', 'Tí Hon', 'Siêu Nhân', 'Ninja Lead', 'Phô Mai', 'Kem Que', 'Bánh Flan', 'Cốm Xanh', 'Me Chua',
-  'Ổi Hồng', 'Nhãn Lồng', 'Vải Thiều', 'Khoai Lang',
+  'Mèo Mập',
+  'Bánh Bao',
+  'Trà Sữa',
+  'Cún Con',
+  'Gấu Trúc',
+  'Hạt Tiêu',
+  'Kẹo Dẻo',
+  'Bắp Rang',
+  'Sóc Nâu',
+  'Cà Rốt',
+  'Mít Ướt',
+  'Nấm Lùn',
+  'Dưa Hấu',
+  'Bơ Sáp',
+  'Chuối Chiên',
+  'Xoài Non',
+  'Rau Má',
+  'Ốc Sên',
+  'Thỏ Ngọc',
+  'Cá Viên',
+  'Bông Gòn',
+  'Mây Trắng',
+  'Sao Băng',
+  'Gió Lốc',
+  'Sấm Sét',
+  'Lá Me',
+  'Hoa Sữa',
+  'Bé Na',
+  'Tí Hon',
+  'Siêu Nhân',
+  'Ninja Lead',
+  'Phô Mai',
+  'Kem Que',
+  'Bánh Flan',
+  'Cốm Xanh',
+  'Me Chua',
+  'Ổi Hồng',
+  'Nhãn Lồng',
+  'Vải Thiều',
+  'Khoai Lang',
 ] as const;
 
 const CHATS = [
-  'Xin chào cả nhà!', '!nhay', 'Hay quá ạ', '!nhay đi nào', 'Thả tim nào mọi người', 'Chào idol',
-  'Quẩy lên!', 'Nhạc hay quá', '!nhay !nhay', 'Hello từ Hà Nội', 'Sài Gòn có ai không', 'Tuyệt vời',
+  'Xin chào cả nhà!',
+  '!nhay',
+  'Hay quá ạ',
+  '!nhay đi nào',
+  'Thả tim nào mọi người',
+  'Chào idol',
+  'Quẩy lên!',
+  'Nhạc hay quá',
+  '!nhay !nhay',
+  'Hello từ Hà Nội',
+  'Sài Gòn có ai không',
+  'Tuyệt vời',
 ] as const;
 
 const SIM_USERS = 200;
@@ -82,7 +127,15 @@ export class SimulatorProvider implements EventProvider {
   }
 
   private gift(user: LiveUser, g: (typeof SIM_GIFTS)[keyof typeof SIM_GIFTS], count = 1): LiveEvent {
-    return { type: 'gift', ...this.base(), user, giftId: g.id, giftName: g.name, diamonds: g.diamonds * count, count };
+    return {
+      type: 'gift',
+      ...this.base(),
+      user,
+      giftId: g.id,
+      giftName: g.name,
+      diamonds: g.diamonds * count,
+      count,
+    };
   }
 
   simulate(req: SimulateRequest): void {
@@ -124,7 +177,12 @@ export class SimulatorProvider implements EventProvider {
       repeatCount: n,
       repeatEnd: end ? 1 : 0,
       groupId,
-      gift: { id: String(SIM_GIFTS.rose.id), name: SIM_GIFTS.rose.name, diamondCount: SIM_GIFTS.rose.diamonds, type: 1 },
+      gift: {
+        id: String(SIM_GIFTS.rose.id),
+        name: SIM_GIFTS.rose.name,
+        diamondCount: SIM_GIFTS.rose.diamonds,
+        type: 1,
+      },
     });
     for (let n = 1; n <= count; n++) this.pushRaw(raw(n, false));
     this.pushRaw(raw(count, true));

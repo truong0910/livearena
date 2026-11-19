@@ -41,7 +41,10 @@ describe('normalize (payload tiktok-live-connector 2.5.0)', () => {
   });
 
   it('follow / share / member', () => {
-    expect(event('follow', 'social-follow')).toMatchObject({ type: 'follow', user: { uniqueId: 'gau.truc' } });
+    expect(event('follow', 'social-follow')).toMatchObject({
+      type: 'follow',
+      user: { uniqueId: 'gau.truc' },
+    });
     expect(event('share', 'social-follow').type).toBe('share');
     const m = event('member', 'member');
     // createTime tính bằng giây → đổi sang ms; nickname rỗng → dùng uniqueId

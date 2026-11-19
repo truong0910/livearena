@@ -30,7 +30,10 @@ export function getToken(force = false): Promise<string> {
     const res = await fetch('/api/bootstrap');
     const body = (await res.json().catch(() => ({}))) as { adminToken?: string; error?: string };
     if (!res.ok || !body.adminToken) {
-      throw new ApiError(res.status, body.error ?? 'Không lấy được quyền truy cập dashboard. Server đã chạy chưa?');
+      throw new ApiError(
+        res.status,
+        body.error ?? 'Không lấy được quyền truy cập dashboard. Server đã chạy chưa?',
+      );
     }
     localStorage.setItem(TOKEN_KEY, body.adminToken);
     return body.adminToken;
@@ -39,13 +42,20 @@ export function getToken(force = false): Promise<string> {
   return tokenPromise;
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}, retried = false): Promise<T> {
+export async function api<T>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+  retried = false,
+): Promise<T> {
   const token = await getToken();
   let res: Response;
   try {
     res = await fetch(path, {
       method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
-      headers: { 'x-admin-token': token, ...(init.body === undefined ? {} : { 'content-type': 'application/json' }) },
+      headers: {
+        'x-admin-token': token,
+        ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     });
   } catch {

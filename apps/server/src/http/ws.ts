@@ -62,7 +62,8 @@ export function registerWs(app: FastifyInstance, hub: Hub, store: Store): void {
         req.log.debug({ issues: msg.error.issues }, 'WS message không hợp lệ');
         return;
       }
-      if (msg.data.kind === 'ping') socket.send(JSON.stringify(makeMessage('ping', { t: msg.data.payload.t })));
+      if (msg.data.kind === 'ping')
+        socket.send(JSON.stringify(makeMessage('ping', { t: msg.data.payload.t })));
     });
   });
 }

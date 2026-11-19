@@ -21,7 +21,8 @@ async function main(): Promise<void> {
 
   const adminToken = store.getToken('adminToken');
   const shownHost = isLoopbackHost(config.HOST) ? 'localhost' : config.HOST;
-  const base = config.DASHBOARD_URL ?? (existsSync(DASHBOARD_DIST) ? `http://${shownHost}:${config.PORT}` : null);
+  const base =
+    config.DASHBOARD_URL ?? (existsSync(DASHBOARD_DIST) ? `http://${shownHost}:${config.PORT}` : null);
   if (base) {
     const lan = isLoopbackHost(config.HOST) ? '' : `\n  ➜  Máy khác trong LAN: ${base}/?token=${adminToken}`;
     log.info(`\n\n  ➜  Dashboard LiveArena: ${base}/${lan}\n`);

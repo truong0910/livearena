@@ -60,8 +60,12 @@ export function priorityOf(e: LiveEvent): number {
 
 export function matches(cond: RuleCondition, e: LiveEvent): boolean {
   if (cond.type !== e.type) return false;
-  if (cond.textMatches !== undefined && (e.type !== 'chat' || !regex(cond.textMatches).test(e.text))) return false;
-  if (cond.giftName !== undefined && (e.type !== 'gift' || e.giftName.toLowerCase() !== cond.giftName.toLowerCase()))
+  if (cond.textMatches !== undefined && (e.type !== 'chat' || !regex(cond.textMatches).test(e.text)))
+    return false;
+  if (
+    cond.giftName !== undefined &&
+    (e.type !== 'gift' || e.giftName.toLowerCase() !== cond.giftName.toLowerCase())
+  )
     return false;
   if (cond.minDiamonds !== undefined && (e.type !== 'gift' || e.diamonds < cond.minDiamonds)) return false;
   return true;
@@ -83,7 +87,7 @@ export function toAction(d: RuleDo, e: LiveEvent, random: () => number): GameAct
       return { type: 'joinFloor', user };
     case 'dance': {
       const style =
-        d.style === 'random' ? DANCE_STYLES[Math.floor(random() * DANCE_STYLES.length)] ?? 'spin' : d.style;
+        d.style === 'random' ? (DANCE_STYLES[Math.floor(random() * DANCE_STYLES.length)] ?? 'spin') : d.style;
       return { type: 'dance', user, style, seconds: DANCE_SECONDS };
     }
     case 'firework': {

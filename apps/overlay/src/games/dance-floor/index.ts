@@ -224,7 +224,8 @@ export class DanceFloorGame implements Game {
     for (const d of this.dancers.values()) {
       // Mờ dần trong 20% thời gian cuối trước khi bị cho rời sàn vì không tương tác.
       const idle = now - d.lastActive;
-      const fade = idle > idleMs * 0.8 ? Math.max(0.35, 1 - ((idle - idleMs * 0.8) / (idleMs * 0.2)) * 0.65) : 1;
+      const fade =
+        idle > idleMs * 0.8 ? Math.max(0.35, 1 - ((idle - idleMs * 0.8) / (idleMs * 0.2)) * 0.65) : 1;
       d.update(dt, this.time, speed, fade);
     }
     for (const d of this.leaving) {

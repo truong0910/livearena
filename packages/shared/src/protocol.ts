@@ -124,7 +124,12 @@ export const ConnectRequest = z.object({
     .trim()
     .min(1, 'Nhập username TikTok')
     .max(100)
-    .transform((s) => s.replace(/^https?:\/\/(www\.)?tiktok\.com\//, '').replace(/^@/, '').replace(/\/live\/?$/, '')),
+    .transform((s) =>
+      s
+        .replace(/^https?:\/\/(www\.)?tiktok\.com\//, '')
+        .replace(/^@/, '')
+        .replace(/\/live\/?$/, ''),
+    ),
 });
 
 export const LeaderboardRow = z.object({

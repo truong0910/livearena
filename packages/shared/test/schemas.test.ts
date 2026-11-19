@@ -31,8 +31,12 @@ describe('LiveEvent schema', () => {
 
   it('từ chối source lạ, count âm và loại không tồn tại', () => {
     const base = { id: 'e', ts: 1 };
-    expect(LiveEvent.safeParse({ type: 'chat', ...base, source: 'youtube', user, text: '' }).success).toBe(false);
-    expect(LiveEvent.safeParse({ type: 'like', ...base, source: 'tiktok', user, count: -1 }).success).toBe(false);
+    expect(LiveEvent.safeParse({ type: 'chat', ...base, source: 'youtube', user, text: '' }).success).toBe(
+      false,
+    );
+    expect(LiveEvent.safeParse({ type: 'like', ...base, source: 'tiktok', user, count: -1 }).success).toBe(
+      false,
+    );
     expect(LiveEvent.safeParse({ type: 'poke', ...base, source: 'tiktok' }).success).toBe(false);
   });
 });
@@ -48,9 +52,9 @@ describe('Rules schema', () => {
   });
 
   it('từ chối regex sai và action lạ', () => {
-    expect(RuleSet.safeParse([{ when: { type: 'chat', textMatches: '([' }, do: { action: 'joinFloor' } }]).success).toBe(
-      false,
-    );
+    expect(
+      RuleSet.safeParse([{ when: { type: 'chat', textMatches: '([' }, do: { action: 'joinFloor' } }]).success,
+    ).toBe(false);
     expect(RuleSet.safeParse([{ when: { type: 'chat' }, do: { action: 'explode' } }]).success).toBe(false);
   });
 });

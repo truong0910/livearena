@@ -13,7 +13,12 @@ let overlay: string;
 
 beforeEach(async () => {
   const config = EnvSchema.parse({ PORT: '0', DB_PATH: ':memory:', LOG_LEVEL: 'silent' });
-  ctx = await buildApp({ config, db: openDb(':memory:'), log: pino({ level: 'silent' }), serveStatic: false });
+  ctx = await buildApp({
+    config,
+    db: openDb(':memory:'),
+    log: pino({ level: 'silent' }),
+    serveStatic: false,
+  });
   await ctx.app.listen({ port: 0, host: '127.0.0.1' });
   const addr = ctx.app.server.address();
   base = `127.0.0.1:${typeof addr === 'object' && addr ? addr.port : 0}`;
@@ -40,7 +45,8 @@ function connect(query: string) {
     for (;;) {
       const v = pick(messages);
       if (v !== undefined) return v;
-      if (Date.now() > deadline) throw new Error(`timeout; got ${JSON.stringify(messages.map((m) => m.kind))}`);
+      if (Date.now() > deadline)
+        throw new Error(`timeout; got ${JSON.stringify(messages.map((m) => m.kind))}`);
       await new Promise<void>((r) => {
         waiters.push(r);
         setTimeout(r, 100);
@@ -50,7 +56,8 @@ function connect(query: string) {
   return { ws, messages, waitFor, closed };
 }
 
-const actions = (m: ServerMessage[]): GameAction[] => m.flatMap((x) => (x.kind === 'action' ? [x.payload] : []));
+const actions = (m: ServerMessage[]): GameAction[] =>
+  m.flatMap((x) => (x.kind === 'action' ? [x.payload] : []));
 
 async function api(path: string, body?: unknown, token = admin) {
   const res = await fetch(`http://${base}${path}`, {

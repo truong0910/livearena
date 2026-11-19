@@ -1,0 +1,19 @@
+services:
+  livearena:
+    build: .
+    image: livearena:latest
+    restart: unless-stopped
+    # Chỉ mở cho chính máy chủ. Truy cập từ xa: SSH tunnel hoặc reverse proxy có HTTPS.
+    ports:
+      - '127.0.0.1:4173:4173'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      DB_PATH: /data/livearena.db
+    volumes:
+      - livearena-data:/data
+
+volumes:
+  livearena-data:

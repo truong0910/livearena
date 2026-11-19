@@ -7,7 +7,11 @@ type NumericKey = Exclude<keyof Settings, 'bannedWords' | 'eventLog'>;
 
 const FIELDS: { key: NumericKey; label: string; hint: string }[] = [
   { key: 'maxPlayers', label: 'Số nhân vật tối đa', hint: 'Khi đầy, người ít tương tác nhất rời sàn.' },
-  { key: 'idleTimeoutSec', label: 'Rời sàn sau (giây)', hint: 'Không tương tác quá lâu sẽ mờ dần rồi rời sàn.' },
+  {
+    key: 'idleTimeoutSec',
+    label: 'Rời sàn sau (giây)',
+    hint: 'Không tương tác quá lâu sẽ mờ dần rồi rời sàn.',
+  },
   { key: 'energyMax', label: 'Năng lượng để bùng nổ', hint: 'Tổng like cần để đầy thanh.' },
   { key: 'boomSeconds', label: 'Thời gian bùng nổ (giây)', hint: '' },
   { key: 'maxActionsPerSec', label: 'Action tối đa mỗi giây', hint: 'Giới hạn để overlay không quá tải.' },

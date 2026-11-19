@@ -29,10 +29,16 @@ describe('Rules Engine – từng loại luật', () => {
   });
 
   it('textMatches là regex không phân biệt hoa thường', () => {
-    const rs = rules([{ when: { type: 'chat', textMatches: '^!nhay' }, do: { action: 'dance', style: 'random' } }]);
+    const rs = rules([
+      { when: { type: 'chat', textMatches: '^!nhay' }, do: { action: 'dance', style: 'random' } },
+    ]);
     expect(evaluate(rs, chat('!NHAY nào'), ctx()).actions).toHaveLength(1);
     expect(evaluate(rs, chat('mình !nhay'), ctx()).actions).toHaveLength(0);
-    expect(evaluate(rs, chat('!nhay'), ctx()).actions[0]!.action).toMatchObject({ type: 'dance', style: 'spin', seconds: 3 });
+    expect(evaluate(rs, chat('!nhay'), ctx()).actions[0]!.action).toMatchObject({
+      type: 'dance',
+      style: 'spin',
+      seconds: 3,
+    });
   });
 
   it('like → addEnergy = count × amountPerLike', () => {
@@ -72,13 +78,19 @@ describe('Rules Engine – từng loại luật', () => {
       kind: 'gift',
       count: 50,
     });
-    expect(evaluate(rs, chat('xin chào'), ctx()).actions[0]!.action).toEqual({ type: 'chat', user, text: 'xin chào' });
+    expect(evaluate(rs, chat('xin chào'), ctx()).actions[0]!.action).toEqual({
+      type: 'chat',
+      user,
+      text: 'xin chào',
+    });
   });
 
   it('bỏ qua luật bị tắt và sự kiện không khớp loại', () => {
     const rs = rules([{ enabled: false, when: { type: 'chat' }, do: { action: 'joinFloor' } }]);
     expect(evaluate(rs, chat('hi'), ctx()).actions).toHaveLength(0);
-    expect(evaluate(DANCE_FLOOR, { type: 'roomStats', ...base, viewerCount: 1 }, ctx()).actions).toHaveLength(0);
+    expect(evaluate(DANCE_FLOOR, { type: 'roomStats', ...base, viewerCount: 1 }, ctx()).actions).toHaveLength(
+      0,
+    );
   });
 
   it('luật mặc định dance-floor: chat "!nhay" → joinFloor + dance', () => {

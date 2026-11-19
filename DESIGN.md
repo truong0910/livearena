@@ -8,17 +8,17 @@ Phòng máy phát sóng: giao diện gần như đơn sắc trên nền graphite
 
 ## Màu (token trong `apps/dashboard/src/index.css`, `@theme`)
 
-| Token | Giá trị | Vai trò |
-|---|---|---|
-| `bg` | `#111213` | Nền trang, nền ô nhập |
-| `panel` | `#18191b` | Khối nội dung, sidebar |
-| `raised` | `#202124` | Nút phụ, mục đang chọn, hover |
-| `line` / `line-strong` | `#2a2c30` / `#3b3e43` | Viền 1px, đường kẻ |
-| `ink` / `ink-2` / `ink-3` | `#ebe9e6` / `#aeaca8` / `#8a8884` | Chữ chính / phụ / chú thích (≥4.5:1 trên `bg`) |
-| `action` | `#3f6db5` | Nút chính, công tắc bật, focus (`action-ink` `#9dbbea`) |
-| `tally` | `#e5484d` | **Chỉ** dùng cho trạng thái ĐANG LIVE (đèn on-air) |
-| `warn` | `#d98a3a` | Lỗi, cảnh báo, hành động phá hủy |
-| `ok` | `#5fae84` | Chấm "Server OK" |
+| Token                     | Giá trị                           | Vai trò                                                 |
+| ------------------------- | --------------------------------- | ------------------------------------------------------- |
+| `bg`                      | `#111213`                         | Nền trang, nền ô nhập                                   |
+| `panel`                   | `#18191b`                         | Khối nội dung, sidebar                                  |
+| `raised`                  | `#202124`                         | Nút phụ, mục đang chọn, hover                           |
+| `line` / `line-strong`    | `#2a2c30` / `#3b3e43`             | Viền 1px, đường kẻ                                      |
+| `ink` / `ink-2` / `ink-3` | `#ebe9e6` / `#aeaca8` / `#8a8884` | Chữ chính / phụ / chú thích (≥4.5:1 trên `bg`)          |
+| `action`                  | `#3f6db5`                         | Nút chính, công tắc bật, focus (`action-ink` `#9dbbea`) |
+| `tally`                   | `#e5484d`                         | **Chỉ** dùng cho trạng thái ĐANG LIVE (đèn on-air)      |
+| `warn`                    | `#d98a3a`                         | Lỗi, cảnh báo, hành động phá hủy                        |
+| `ok`                      | `#5fae84`                         | Chấm "Server OK"                                        |
 
 Quy tắc: đỏ tally không được dùng cho lỗi hay nút. Không gradient, không glow, không bóng đổ trang trí.
 
