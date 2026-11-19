@@ -1,6 +1,7 @@
 import type { Rule, RuleDo, RuleActionName } from '@livearena/shared';
 import { Button, Toggle, inputCls } from '../components/ui';
 import { IconClose } from '../components/icons';
+import { DEFAULT_WHEEL_PRIZES } from '@livearena/shared';
 
 export const EVENT_LABEL = {
   chat: 'Bình luận',
@@ -21,6 +22,9 @@ export const ACTION_LABEL: Record<RuleActionName, string> = {
   badge: 'Gắn huy hiệu',
   alert: 'Hiện thông báo',
   chat: 'Bình luận bay',
+  joinTeam: 'Vào đội',
+  addScore: 'Cộng điểm',
+  spin: 'Quay vòng quay',
 };
 
 export function defaultDo(action: RuleActionName): RuleDo {
@@ -35,6 +39,12 @@ export function defaultDo(action: RuleActionName): RuleDo {
       return { action, seconds: 5 };
     case 'badge':
       return { action, badge: 'fan' };
+    case 'joinTeam':
+      return { action, team: 'red' };
+    case 'addScore':
+      return { action, points: 1, per: 'count' };
+    case 'spin':
+      return { action, prizes: [...DEFAULT_WHEEL_PRIZES] };
     default:
       return { action };
   }
@@ -174,6 +184,60 @@ export function RuleRow({
             />
             giây
           </label>
+        )}
+        {d.action === 'joinTeam' && (
+          <select
+            className={small}
+            value={d.team}
+            onChange={(e) => onChange({ ...rule, do: { ...d, team: e.target.value as typeof d.team } })}
+            aria-label="Đội"
+          >
+            <option value="red">Đội Đỏ</option>
+            <option value="blue">Đội Xanh</option>
+          </select>
+        )}
+        {d.action === 'addScore' && (
+          <label className="flex items-center gap-1 text-[13px] text-ink-3">
+            +
+            <input
+              type="number"
+              min={1}
+              className={small}
+              value={d.points}
+              onChange={(e) => onChange({ ...rule, do: { ...d, points: Number(e.target.value) } })}
+              aria-label="Số điểm"
+            />
+            <select
+              className={`${inputCls} !w-40`}
+              value={d.per}
+              onChange={(e) => onChange({ ...rule, do: { ...d, per: e.target.value as typeof d.per } })}
+              aria-label="Tính điểm theo"
+            >
+              <option value="event">mỗi sự kiện</option>
+              <option value="count">× số like / số quà</option>
+              <option value="diamond">× số kim cương</option>
+            </select>
+          </label>
+        )}
+        {d.action === 'spin' && (
+          <input
+            className={`${inputCls} !w-[28rem] max-w-full`}
+            value={d.prizes.join(', ')}
+            onChange={(e) =>
+              onChange({
+                ...rule,
+                do: {
+                  ...d,
+                  prizes: e.target.value
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                },
+              })
+            }
+            placeholder="Các ô, cách nhau bằng dấu phẩy"
+            aria-label="Các ô vòng quay"
+          />
         )}
         <label
           className="ml-auto flex items-center gap-1 text-[13px] text-ink-3"

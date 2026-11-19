@@ -147,6 +147,18 @@ Ví dụ:
 }
 ```
 
+### Action cho game có điểm / đội / vòng quay
+
+| type       | Payload                                                      | Sinh ra bởi                         |
+| ---------- | ------------------------------------------------------------ | ----------------------------------- |
+| `joinTeam` | `{ user, team: red\|blue }`                                  | Luật, hoặc RoomState khi tự xếp đội |
+| `addScore` | `{ user, points }`                                           | Luật (RoomState đổi thành `score`)  |
+| `score`    | `{ user, points, total, team?, teamScores: { red, blue } }`  | RoomState                           |
+| `roundWin` | `{ team? }` (game đội) hoặc `{ user? }` (game cá nhân)       | RoomState khi đạt `round.target`    |
+| `spin`     | `{ user, prizes: string[], index }` (ô trúng do server chọn) | Luật                                |
+
+Luật tương ứng: `{ "action": "joinTeam", "team": "red" }`, `{ "action": "addScore", "points": 5, "per": "diamond" }` (`per`: `event` \| `count` \| `diamond`), `{ "action": "spin", "prizes": ["Hát 1 bài", "Chống đẩy 10 cái"] }`.
+
 ## Luật (RuleSet)
 
 ```json

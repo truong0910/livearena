@@ -29,6 +29,13 @@ const GROUPS: { title: string; items: { label: string; req: SimulateRequest }[] 
       { label: 'Tặng quà lớn', req: { kind: 'bigGift' } },
     ],
   },
+  {
+    title: 'Kéo Co',
+    items: [
+      { label: 'Bình luận 1 (Đỏ)', req: { kind: 'chat', text: '1' } },
+      { label: 'Bình luận 2 (Xanh)', req: { kind: 'chat', text: '2' } },
+    ],
+  },
 ];
 
 export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatus: (s: HubStatus) => void }) {

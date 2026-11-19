@@ -32,7 +32,7 @@ export class GameRuntime {
     maxActionsPerSec: number,
   ) {
     this.config = config;
-    this.room = new RoomState(manifest.id, config);
+    this.room = new RoomState(manifest.id, config, manifest.round);
     this.queue = new ActionQueue({ maxPerSec: maxActionsPerSec });
   }
 

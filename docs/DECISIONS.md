@@ -105,6 +105,14 @@ Image chạy `HOST=0.0.0.0` bên trong container (bắt buộc để port-forwar
 
 Chưa build thử image trên máy phát triển (Docker Desktop không chạy); job `docker` trong CI build image ở mỗi lần push.
 
+## 16. Game có điểm / đội / vòng chơi (Kéo Co, Đua Tim, Vòng Quay)
+
+- Thêm action luật `joinTeam`, `addScore` (`per`: mỗi sự kiện / × số like-quà / × kim cương), `spin`; manifest game có `round: { mode: 'team' | 'solo', target }`.
+- `RoomState` là nguồn sự thật của điểm: phát `score` (kèm tổng của người và điểm hai đội) và `roundWin`, rồi đặt điểm về 0 (giữ người chơi và đội). Snapshot có `score`, `team`, `teamScores` nên reload OBS không mất vòng đang chơi.
+- Game đội: người cộng điểm mà chưa chọn đội được xếp vào đội ít người hơn, để ai chỉ thả tim cũng góp sức.
+- Vòng quay: server chọn ô trúng (Rules Engine nhận `random` được inject) để mọi overlay đang mở hiện cùng kết quả; overlay chỉ diễn hoạt cho dừng đúng ô đó (E2E kiểm tra ô dưới kim = ô server chọn).
+- Regex luật mặc định dùng `(?=\s|$)` thay `\b`: `\b` của JavaScript chỉ hiểu chữ ASCII nên "đỏ" sẽ không bao giờ khớp.
+
 ## 15. `pnpm dev` trên Windows
 
 - `tsx watch` bị treo khi chạy dưới `concurrently` (stdin không phải TTY): server không bao giờ mở cổng. Dùng watch có sẵn của Node: `node --watch --watch-preserve-output --import tsx src/index.ts --dev` (vẫn theo dõi cả file của `@livearena/shared`).

@@ -114,6 +114,25 @@ export function toAction(d: RuleDo, e: LiveEvent, random: () => number): GameAct
       return null;
     case 'chat':
       return e.type === 'chat' ? { type: 'chat', user, text: e.text } : null;
+    case 'joinTeam':
+      return { type: 'joinTeam', user, team: d.team };
+    case 'addScore': {
+      const mult =
+        d.per === 'event'
+          ? 1
+          : d.per === 'count'
+            ? e.type === 'like' || e.type === 'gift'
+              ? e.count
+              : 1
+            : e.type === 'gift'
+              ? e.diamonds
+              : 0;
+      const points = d.points * mult;
+      return points > 0 ? { type: 'addScore', user, points } : null;
+    }
+    case 'spin':
+      // Server chọn ô trúng (overlay chỉ diễn hoạt) để mọi overlay đang mở thấy cùng một kết quả.
+      return { type: 'spin', user, prizes: d.prizes, index: Math.floor(random() * d.prizes.length) };
   }
 }
 

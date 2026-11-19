@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIVE_EVENT_TYPES } from './events';
-import { Badge } from './actions';
+import { Badge, Team } from './actions';
 
 function isValidRegex(s: string): boolean {
   try {
@@ -29,6 +29,17 @@ export const RuleDo = z.discriminatedUnion('action', [
   z.object({ action: z.literal('badge'), badge: Badge }),
   z.object({ action: z.literal('alert') }),
   z.object({ action: z.literal('chat') }),
+  z.object({ action: z.literal('joinTeam'), team: Team }),
+  z.object({
+    action: z.literal('addScore'),
+    points: z.number().positive().max(10_000),
+    /** event: mỗi sự kiện · count: nhân số like/số quà · diamond: nhân số kim cương. */
+    per: z.enum(['event', 'count', 'diamond']),
+  }),
+  z.object({
+    action: z.literal('spin'),
+    prizes: z.array(z.string().trim().min(1).max(40)).min(2).max(12),
+  }),
 ]);
 export type RuleDo = z.infer<typeof RuleDo>;
 export type RuleActionName = RuleDo['action'];
@@ -41,6 +52,9 @@ export const RULE_ACTIONS = [
   'badge',
   'alert',
   'chat',
+  'joinTeam',
+  'addScore',
+  'spin',
 ] as const satisfies readonly RuleActionName[];
 
 export const Rule = z.object({

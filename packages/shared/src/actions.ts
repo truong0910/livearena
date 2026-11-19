@@ -9,6 +9,13 @@ export const BADGES = ['fan'] as const;
 export const Badge = z.enum(BADGES);
 export type Badge = z.infer<typeof Badge>;
 
+export const TEAMS = ['red', 'blue'] as const;
+export const Team = z.enum(TEAMS);
+export type Team = z.infer<typeof Team>;
+
+export const TeamScores = z.object({ red: z.number(), blue: z.number() });
+export type TeamScores = z.infer<typeof TeamScores>;
+
 export const TopEntry = z.object({ user: LiveUser, diamonds: z.number().nonnegative() });
 export type TopEntry = z.infer<typeof TopEntry>;
 
@@ -45,6 +52,27 @@ export const GameAction = z.discriminatedUnion('type', [
     imageUrl: z.string().url().optional(),
   }),
   z.object({ type: z.literal('chat'), user: LiveUser, text: z.string() }),
+  // --- Game có điểm / đội / vòng chơi (Kéo Co, Đua Tim) ---
+  z.object({ type: z.literal('joinTeam'), user: LiveUser, team: Team }),
+  /** Do Rules Engine sinh ra; RoomState cộng điểm rồi phát `score`. */
+  z.object({ type: z.literal('addScore'), user: LiveUser, points: z.number().positive() }),
+  z.object({
+    type: z.literal('score'),
+    user: LiveUser,
+    points: z.number(),
+    total: z.number(),
+    team: Team.optional(),
+    teamScores: TeamScores,
+  }),
+  /** Kết thúc vòng: đội thắng (game đội) hoặc người thắng (game cá nhân). Điểm được đặt lại về 0. */
+  z.object({ type: z.literal('roundWin'), team: Team.optional(), user: LiveUser.optional() }),
+  // --- Vòng quay: server chọn ô trúng, overlay chỉ diễn hoạt cho khớp ---
+  z.object({
+    type: z.literal('spin'),
+    user: LiveUser,
+    prizes: z.array(z.string()).min(2).max(12),
+    index: z.number().int().nonnegative(),
+  }),
 ]);
 export type GameAction = z.infer<typeof GameAction>;
 export type GameActionType = GameAction['type'];
@@ -54,6 +82,8 @@ export const PlayerSnapshot = z.object({
   user: LiveUser,
   badges: z.array(Badge),
   lastActive: z.number(),
+  team: Team.optional(),
+  score: z.number().default(0),
 });
 export type PlayerSnapshot = z.infer<typeof PlayerSnapshot>;
 
@@ -65,5 +95,6 @@ export const RoomSnapshot = z.object({
   top: z.array(TopEntry),
   /** Epoch ms khi chế độ BÙNG NỔ kết thúc (0 nếu không). */
   boomUntil: z.number(),
+  teamScores: TeamScores.default({ red: 0, blue: 0 }),
 });
 export type RoomSnapshot = z.infer<typeof RoomSnapshot>;

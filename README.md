@@ -4,6 +4,9 @@ Biến bình luận, quà, like, follow và share của buổi **TikTok LIVE** t
 
 - **Sàn Nhảy LIVE**: bình luận để lên sàn, gõ `!nhay` để nhảy, thả tim để BÙNG NỔ, tặng quà để bắn pháo hoa và được spotlight, top 3 người tặng có vương miện.
 - **Thông báo**: thẻ thông báo quà / follow / share và bình luận bay ngang màn hình.
+- **Kéo Co Đỏ – Xanh**: bình luận `1` vào đội Đỏ, `2` vào đội Xanh (thả tim mà chưa chọn thì được xếp vào đội ít người hơn); like và quà kéo dây, đội kéo lệch đủ xa thì thắng vòng.
+- **Đua Tim**: bình luận để vào đường đua, like đẩy tim của mình tiến lên, quà tăng tốc; ai về đích trước thắng.
+- **Vòng Quay May Mắn**: tặng quà để quay; ô trúng (hát 1 bài, chống đẩy 10 cái…) hiện kèm tên người tặng. Sửa các ô ở màn Luật chơi.
 - **Giả lập**: thử mọi thứ khi chưa live, không cần TikTok.
 - Luật chơi chỉnh bằng form, bảng xếp hạng theo phiên và tổng, lọc từ cấm.
 
