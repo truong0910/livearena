@@ -17,12 +17,16 @@ test.describe('LiveArena smoke', () => {
 
     // Bắn bình luận từ màn Giả lập (bấm nút thật trên UI)
     await page.getByRole('button', { name: 'Giả lập' }).click();
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '💬 Bình luận', exact: true }).click();
-    await expect.poll(async () => (await debugState(overlay)).state.players as number).toBeGreaterThanOrEqual(1);
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Bình luận', exact: true }).click();
+    await expect
+      .poll(async () => (await debugState(overlay)).state.players as number)
+      .toBeGreaterThanOrEqual(1);
 
     // Tặng quà lớn → pháo hoa + spotlight
-    await page.getByRole('button', { name: '🌌 Tặng quà lớn' }).click();
-    await expect.poll(async () => (await debugState(overlay)).state.bursts as number).toBeGreaterThanOrEqual(1);
+    await page.getByRole('button', { name: 'Tặng quà lớn' }).click();
+    await expect
+      .poll(async () => (await debugState(overlay)).state.bursts as number)
+      .toBeGreaterThanOrEqual(1);
 
     // Đủ like (mặc định 500 năng lượng) → BÙNG NỔ
     await simulate(page, { kind: 'like', count: 600 });
@@ -75,7 +79,9 @@ test.describe('LiveArena smoke', () => {
     await page.getByRole('button', { name: 'Gửi' }).click();
     await page.getByRole('button', { name: 'Sự kiện' }).click();
     await expect(page.getByTestId('event-feed')).toContainText('<script>alert("xss")</script>');
-    await expect.poll(async () => (await debugState(overlay)).state.chatsOnScreen as number).toBeGreaterThanOrEqual(1);
+    await expect
+      .poll(async () => (await debugState(overlay)).state.chatsOnScreen as number)
+      .toBeGreaterThanOrEqual(1);
     await page.waitForTimeout(500);
     expect(dialogs).toEqual([]);
     expect(await page.locator('img[src="x"]').count()).toBe(0);

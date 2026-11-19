@@ -14,7 +14,11 @@ test('150 nhân vật + 20 pháo hoa đồng thời', async ({ page, context }) 
     const token = localStorage.getItem('livearena.adminToken')!;
     const h = { 'x-admin-token': token, 'content-type': 'application/json' };
     const s = await fetch('/api/settings', { headers: { 'x-admin-token': token } }).then((r) => r.json());
-    await fetch('/api/settings', { method: 'PUT', headers: h, body: JSON.stringify({ ...s, maxActionsPerSec: 200 }) });
+    await fetch('/api/settings', {
+      method: 'PUT',
+      headers: h,
+      body: JSON.stringify({ ...s, maxActionsPerSec: 200 }),
+    });
   });
   const url = await overlayUrl(page, 'Sàn Nhảy LIVE');
   const overlay = await context.newPage();
@@ -26,9 +30,12 @@ test('150 nhân vật + 20 pháo hoa đồng thời', async ({ page, context }) 
     .poll(async () => (await debugState(overlay)).state.players as number, { timeout: 60_000 })
     .toBeGreaterThanOrEqual(150);
 
+  // Tab nền bị trình duyệt giảm tốc requestAnimationFrame → đưa overlay lên trước khi đo.
+  // Cùng origin nên overlay dùng chung admin token trong localStorage để tự gọi simulator.
+  await overlay.bringToFront();
   const samples: number[] = [];
   for (let i = 0; i < 6; i++) {
-    await simulate(page, { kind: 'gift', count: 50 }, 20); // 20 pháo hoa mỗi đợt
+    await simulate(overlay, { kind: 'gift', count: 50 }, 20); // 20 pháo hoa mỗi đợt
     await overlay.waitForTimeout(1000);
     samples.push((await debugState(overlay)).fps);
   }

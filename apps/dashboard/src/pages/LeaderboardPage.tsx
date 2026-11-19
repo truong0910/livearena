@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LeaderboardRow } from '@livearena/shared';
 import { api, errorMessage } from '../api';
 import { Button, Card, EmptyState, ErrorBox } from '../components/ui';
+import { IconRefresh } from '../components/icons';
 
 type Scope = 'session' | 'total';
-const MEDALS = ['🥇', '🥈', '🥉'];
 
 export function LeaderboardPage({ sessionId }: { sessionId: number }) {
   const [scope, setScope] = useState<Scope>('session');
@@ -47,26 +47,29 @@ export function LeaderboardPage({ sessionId }: { sessionId: number }) {
 
   return (
     <Card
-      title="Bảng xếp hạng"
+      title="Người xem nổi bật"
       actions={
         <>
-          <div className="flex rounded-lg border border-zinc-700 p-0.5" role="group" aria-label="Phạm vi">
+          <div className="flex h-8 rounded-ctl border border-line p-0.5" role="group" aria-label="Phạm vi">
             {(['session', 'total'] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setScope(s)}
                 aria-pressed={scope === s}
-                className={`rounded-md px-3 py-1 text-sm font-semibold ${scope === s ? 'bg-pink-600 text-white' : 'text-zinc-400'}`}
+                className={`rounded-[3px] px-2.5 text-[12px] font-medium transition-colors ${
+                  scope === s ? 'bg-raised text-ink' : 'text-ink-3 hover:text-ink-2'
+                }`}
               >
-                {s === 'session' ? `Phiên #${sessionId}` : 'Tổng'}
+                {s === 'session' ? `Phiên #${sessionId}` : 'Tất cả phiên'}
               </button>
             ))}
           </div>
           <Button variant="ghost" loading={loading} onClick={() => void load()}>
+            {!loading && <IconRefresh />}
             Làm mới
           </Button>
           <Button variant="danger" loading={resetting} onClick={() => void reset()}>
-            Reset phiên
+            Bắt đầu phiên mới
           </Button>
         </>
       }
@@ -77,26 +80,27 @@ export function LeaderboardPage({ sessionId }: { sessionId: number }) {
       )}
       {rows && rows.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-zinc-400 uppercase">
-              <tr>
-                <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">Người xem</th>
-                <th className="py-2 pr-2 text-right">Kim cương</th>
-                <th className="py-2 pr-2 text-right">Like</th>
-                <th className="py-2 text-right">Bình luận</th>
+          <table className="w-full text-[13px]">
+            <thead>
+              <tr className="border-b border-line text-left text-[12px] text-ink-3">
+                <th className="w-10 py-2 pr-2 font-medium">#</th>
+                <th className="py-2 pr-2 font-medium">Người xem</th>
+                <th className="py-2 pr-4 text-right font-medium">Kim cương</th>
+                <th className="py-2 pr-4 text-right font-medium">Like</th>
+                <th className="py-2 text-right font-medium">Bình luận</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="tnum">
               {rows.map((r, i) => (
-                <tr key={r.userId}>
-                  <td className="py-2 pr-2 font-bold">{MEDALS[i] ?? i + 1}</td>
+                <tr key={r.userId} className="border-b border-line last:border-b-0 hover:bg-raised/50">
+                  <td className={`py-2 pr-2 ${i < 3 ? 'font-semibold text-ink' : 'text-ink-3'}`}>{i + 1}</td>
                   <td className="py-2 pr-2">
-                    <b>{r.nickname}</b> <span className="text-zinc-500">@{r.uniqueId}</span>
+                    <span className="font-medium text-ink">{r.nickname}</span>{' '}
+                    <span className="text-ink-3">@{r.uniqueId}</span>
                   </td>
-                  <td className="py-2 pr-2 text-right font-mono">{r.diamonds.toLocaleString('vi-VN')}</td>
-                  <td className="py-2 pr-2 text-right font-mono">{r.likes.toLocaleString('vi-VN')}</td>
-                  <td className="py-2 text-right font-mono">{r.comments.toLocaleString('vi-VN')}</td>
+                  <td className="py-2 pr-4 text-right text-ink">{r.diamonds.toLocaleString('vi-VN')}</td>
+                  <td className="py-2 pr-4 text-right text-ink-2">{r.likes.toLocaleString('vi-VN')}</td>
+                  <td className="py-2 text-right text-ink-2">{r.comments.toLocaleString('vi-VN')}</td>
                 </tr>
               ))}
             </tbody>

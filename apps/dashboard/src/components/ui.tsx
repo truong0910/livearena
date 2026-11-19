@@ -4,10 +4,10 @@ import type { ProviderStatus } from '@livearena/shared';
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-pink-600 hover:bg-pink-500 text-white',
-  secondary: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700',
-  danger: 'bg-red-700 hover:bg-red-600 text-white',
-  ghost: 'hover:bg-zinc-800 text-zinc-300',
+  primary: 'bg-action text-white hover:bg-action-hover border border-transparent',
+  secondary: 'bg-raised text-ink border border-line hover:border-line-strong',
+  danger: 'bg-transparent text-warn border border-warn/50 hover:bg-warn-dim',
+  ghost: 'bg-transparent text-ink-2 border border-transparent hover:bg-raised hover:text-ink',
 };
 
 export function Button({
@@ -23,33 +23,36 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-8 items-center justify-center gap-2 rounded-ctl px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${VARIANTS[variant]} ${className}`}
     >
-      {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+      {loading && (
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[1.5px] border-current border-t-transparent" />
+      )}
       {children}
     </button>
   );
 }
 
+/** Khối nội dung phẳng: viền 1px, tiêu đề tách bằng đường kẻ. Không bóng đổ, không lồng nhau. */
 export function Card({ title, actions, children }: { title?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-lg">
+    <section className="rounded-panel border border-line bg-panel">
       {(title || actions) && (
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-lg font-bold">{title}</h2>}
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        <header className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-2">
+          {title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      {children}
+      <div className="p-4">{children}</div>
     </section>
   );
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-700 p-8 text-center text-zinc-400">
-      <p className="font-semibold text-zinc-300">{title}</p>
-      {hint && <p className="mt-1 text-sm">{hint}</p>}
+    <div className="rounded-ctl border border-dashed border-line-strong px-6 py-10 text-center">
+      <p className="font-medium text-ink-2">{title}</p>
+      {hint && <p className="mt-1 text-[13px] text-ink-3">{hint}</p>}
     </div>
   );
 }
@@ -59,11 +62,11 @@ export function ErrorBox({ message, onRetry }: { message: string | null; onRetry
   return (
     <div
       role="alert"
-      className="flex items-start justify-between gap-3 rounded-xl border border-red-800 bg-red-950/60 p-3 text-sm text-red-200"
+      className="flex items-start justify-between gap-3 rounded-ctl border border-warn/40 bg-warn-dim px-3 py-2.5 text-[13px] text-[#f0c9a3]"
     >
       <span>{message}</span>
       {onRetry && (
-        <Button variant="ghost" onClick={onRetry} className="!py-1">
+        <Button variant="ghost" onClick={onRetry} className="!h-6 !px-2">
           Thử lại
         </Button>
       )}
@@ -71,18 +74,23 @@ export function ErrorBox({ message, onRetry }: { message: string | null; onRetry
   );
 }
 
-const STATUS_STYLE: Record<ProviderStatus, { label: string; cls: string }> = {
-  idle: { label: 'Chưa kết nối', cls: 'bg-zinc-700 text-zinc-200' },
-  connecting: { label: 'Đang kết nối…', cls: 'bg-amber-500 text-black animate-pulse' },
-  live: { label: 'Đang LIVE', cls: 'bg-emerald-500 text-black' },
-  offline: { label: 'Không live', cls: 'bg-slate-600 text-white' },
-  error: { label: 'Lỗi', cls: 'bg-red-600 text-white' },
+const STATUS: Record<ProviderStatus, { label: string; cls: string; lamp: string }> = {
+  idle: { label: 'Chưa kết nối', cls: 'border-line-strong text-ink-3', lamp: 'bg-line-strong' },
+  connecting: { label: 'Đang kết nối', cls: 'border-line-strong text-ink-2 tally-wait', lamp: 'bg-ink-2' },
+  live: { label: 'Đang live', cls: 'border-tally bg-tally text-white', lamp: 'bg-white' },
+  offline: { label: 'Không live', cls: 'border-line-strong text-ink-2', lamp: 'bg-ink-3' },
+  error: { label: 'Lỗi kết nối', cls: 'border-warn/60 text-warn', lamp: 'bg-warn' },
 };
 
+/** Đèn tally: chỉ sáng đỏ khi đang live, như đèn on-air trong phòng máy. */
 export function StatusBadge({ status }: { status: ProviderStatus }) {
-  const s = STATUS_STYLE[status];
+  const s = STATUS[status];
   return (
-    <span data-testid="status-badge" className={`rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>
+    <span
+      data-testid="status-badge"
+      className={`inline-flex h-6 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] font-semibold tracking-[0.06em] uppercase ${s.cls}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${s.lamp}`} aria-hidden />
       {s.label}
     </span>
   );
@@ -100,7 +108,7 @@ export function Toggle({
   disabled?: boolean;
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 text-sm select-none">
+    <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-ink-2 select-none">
       <input
         type="checkbox"
         className="peer sr-only"
@@ -108,11 +116,26 @@ export function Toggle({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span className="relative h-6 w-11 rounded-full bg-zinc-700 transition peer-checked:bg-pink-600 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-400 peer-disabled:opacity-50 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
+      <span className="relative h-[18px] w-8 shrink-0 rounded-full border border-line-strong bg-raised transition-colors peer-checked:border-action peer-checked:bg-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action-ink peer-disabled:opacity-45 after:absolute after:top-[2px] after:left-[2px] after:h-3 after:w-3 after:rounded-full after:bg-ink-2 after:transition-transform peer-checked:after:translate-x-[14px] peer-checked:after:bg-white" />
       {label}
     </label>
   );
 }
 
+/** Nhãn nhỏ trung tính (nguồn sự kiện, loại...). */
+export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'quiet' }) {
+  return (
+    <span
+      className={`inline-flex h-5 shrink-0 items-center rounded-[3px] px-1.5 text-[11px] font-medium ${
+        tone === 'neutral' ? 'border border-line-strong text-ink-2' : 'bg-raised text-ink-3'
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
 export const inputCls =
-  'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-pink-500 disabled:opacity-50';
+  'h-8 w-full rounded-ctl border border-line bg-bg px-2.5 text-[13px] text-ink outline-none transition-colors hover:border-line-strong focus:border-action disabled:opacity-45';
+
+export const fieldLabelCls = 'text-[12px] font-medium text-ink-2';

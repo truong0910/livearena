@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type SVGProps } from 'react';
+import type { HubStatus } from '@livearena/shared';
 import { api, errorMessage, getToken, type AppState } from './api';
 import { useLive } from './useLive';
 import { Button, ErrorBox, StatusBadge } from './components/ui';
+import { IconFeed, IconFlask, IconMonitor, IconRank, IconSignal, IconSliders } from './components/icons';
 import { ConnectPage } from './pages/ConnectPage';
 import { EventsPage } from './pages/EventsPage';
 import { SimulatorPage } from './pages/SimulatorPage';
@@ -9,19 +11,50 @@ import { RulesPage } from './pages/RulesPage';
 import { OverlayPage } from './pages/OverlayPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 
-const TABS = [
-  { id: 'connect', label: 'Kết nối', icon: '📡' },
-  { id: 'events', label: 'Sự kiện', icon: '💬' },
-  { id: 'simulator', label: 'Giả lập', icon: '🧪' },
-  { id: 'rules', label: 'Luật chơi', icon: '⚙️' },
-  { id: 'overlay', label: 'Overlay', icon: '🖥️' },
-  { id: 'leaderboard', label: 'Bảng xếp hạng', icon: '🏆' },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
+const TABS: readonly { id: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+  { id: 'connect', label: 'Kết nối', Icon: IconSignal },
+  { id: 'events', label: 'Sự kiện', Icon: IconFeed },
+  { id: 'simulator', label: 'Giả lập', Icon: IconFlask },
+  { id: 'rules', label: 'Luật chơi', Icon: IconSliders },
+  { id: 'overlay', label: 'Overlay', Icon: IconMonitor },
+  { id: 'leaderboard', label: 'Bảng xếp hạng', Icon: IconRank },
+];
 
-function initialTab(): TabId {
+function initialTab(): string {
   const h = location.hash.slice(1);
   return TABS.find((t) => t.id === h)?.id ?? 'connect';
+}
+
+function clock(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h > 0 ? `${h}:` : ''}${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Dải trạng thái phát sóng luôn hiện ở đầu mọi màn. */
+function OnAirStrip({ status }: { status: HubStatus }) {
+  const t = status.tiktok;
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (t.status !== 'live') return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [t.status]);
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+      <StatusBadge status={t.status} />
+      {t.username && <span className="text-ink">@{t.username}</span>}
+      {t.viewerCount !== undefined && (
+        <span className="text-ink-2">
+          <span className="tnum font-medium text-ink">{t.viewerCount.toLocaleString('vi-VN')}</span> người xem
+        </span>
+      )}
+      {t.status === 'live' && t.liveSince && (
+        <span className="tnum font-mono text-[12px] text-ink-2">{clock(now - t.liveSince)}</span>
+      )}
+    </div>
+  );
 }
 
 export function App() {
@@ -29,7 +62,7 @@ export function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<TabId>(initialTab);
+  const [tab, setTab] = useState(initialTab);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,44 +93,58 @@ export function App() {
 
   const live = useLive(token);
   const status = live.status ?? state?.status ?? null;
+  const isLive = status?.tiktok.status === 'live';
+  const current = TABS.find((t) => t.id === tab) ?? TABS[0]!;
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950/90 px-4 py-3 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <span className="rounded-lg bg-gradient-to-br from-pink-500 to-violet-600 px-2 py-1 text-sm font-black">LA</span>
-          <h1 className="text-lg font-black tracking-tight">LiveArena</h1>
+    <div className="min-h-screen md:grid md:grid-cols-[208px_1fr]">
+      <aside className="border-b border-line bg-panel md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-r md:border-b-0">
+        <div className="flex h-12 items-center gap-2 px-4 md:h-14">
+          <span
+            className={`h-2 w-2 rounded-full transition-colors duration-300 ${isLive ? 'bg-tally' : 'bg-line-strong'}`}
+            title={isLive ? 'Đang live' : 'Chưa live'}
+            aria-hidden
+          />
+          <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">LiveArena</h1>
         </div>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1.5 text-zinc-400" title="Kết nối giữa dashboard và server">
-            <span className={`h-2 w-2 rounded-full ${live.connected ? 'bg-emerald-400' : 'animate-pulse bg-red-500'}`} />
-            {live.connected ? 'Server OK' : 'Mất kết nối server'}
-          </span>
-          {status && <StatusBadge status={status.tiktok.status} />}
-        </div>
-      </header>
-
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 md:flex-row">
-        <nav aria-label="Màn hình" className="flex gap-1 overflow-x-auto md:w-52 md:flex-col md:overflow-visible">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              aria-current={tab === t.id ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${
-                tab === t.id ? 'bg-pink-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'
-              }`}
-            >
-              <span aria-hidden>{t.icon}</span>
-              {t.label}
-            </button>
-          ))}
+        <nav
+          aria-label="Màn hình"
+          className="flex gap-0.5 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:pb-0"
+        >
+          {TABS.map(({ id, label, Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex h-8 shrink-0 items-center gap-2.5 rounded-ctl px-2.5 text-left text-[13px] transition-colors ${
+                  active ? 'bg-raised font-medium text-ink' : 'text-ink-2 hover:bg-raised/60 hover:text-ink'
+                }`}
+              >
+                <Icon className={active ? 'text-ink' : 'text-ink-3'} />
+                {label}
+              </button>
+            );
+          })}
         </nav>
+        <div className="mt-auto hidden items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-ink-3 md:flex">
+          <span className={`h-1.5 w-1.5 rounded-full ${live.connected ? 'bg-ok' : 'bg-warn'}`} aria-hidden />
+          {live.connected ? 'Server OK' : 'Mất kết nối server'}
+        </div>
+      </aside>
 
-        <main className="min-w-0 flex-1 space-y-4">
+      <div className="min-w-0">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-5 py-2.5">
+          <h2 className="text-[17px] font-semibold text-ink">{current.label}</h2>
+          {status && <OnAirStrip status={status} />}
+          {!live.connected && state && <span className="text-[12px] text-warn md:hidden">Mất kết nối server</span>}
+        </header>
+
+        <main className="max-w-6xl space-y-4 p-5">
           {loading && !state && (
-            <div className="flex items-center gap-3 p-8 text-zinc-400">
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-pink-500 border-t-transparent" />
+            <div className="flex items-center gap-3 py-10 text-ink-2">
+              <span className="h-4 w-4 animate-spin rounded-full border-[1.5px] border-ink-2 border-t-transparent" />
               Đang tải…
             </div>
           )}

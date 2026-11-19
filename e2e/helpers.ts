@@ -10,7 +10,9 @@ export interface DebugState {
 export async function debugState(page: Page): Promise<DebugState> {
   return page.evaluate(() => {
     const d = window.__LA_DEBUG__ as unknown as DebugState | undefined;
-    return d ? { fps: d.fps, connection: d.connection, state: d.state } : { fps: 0, connection: 'none', state: {} };
+    return d
+      ? { fps: d.fps, connection: d.connection, state: d.state }
+      : { fps: 0, connection: 'none', state: {} };
   });
 }
 

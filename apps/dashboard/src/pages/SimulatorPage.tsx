@@ -3,17 +3,32 @@ import type { HubStatus, SimulateRequest } from '@livearena/shared';
 import { api, errorMessage } from '../api';
 import { Button, Card, ErrorBox, Toggle, inputCls } from '../components/ui';
 
-const BUTTONS: { label: string; req: SimulateRequest; variant?: 'primary' }[] = [
-  { label: '💬 Bình luận', req: { kind: 'chat' } },
-  { label: '🕺 Bình luận !nhay', req: { kind: 'chat', text: '!nhay' } },
-  { label: '❤️ Like ×10', req: { kind: 'like', count: 10 } },
-  { label: '❤️ Like ×100', req: { kind: 'like', count: 100 } },
-  { label: '🌹 Tặng Rose', req: { kind: 'gift' } },
-  { label: '🌹 Combo Rose ×50', req: { kind: 'combo', count: 50 } },
-  { label: '🌌 Tặng quà lớn', req: { kind: 'bigGift' }, variant: 'primary' },
-  { label: '➕ Follow', req: { kind: 'follow' } },
-  { label: '↗ Share', req: { kind: 'share' } },
-  { label: '👋 Vào phòng', req: { kind: 'member' } },
+const GROUPS: { title: string; items: { label: string; req: SimulateRequest }[] }[] = [
+  {
+    title: 'Bình luận',
+    items: [
+      { label: 'Bình luận', req: { kind: 'chat' } },
+      { label: 'Bình luận !nhay', req: { kind: 'chat', text: '!nhay' } },
+    ],
+  },
+  {
+    title: 'Tương tác',
+    items: [
+      { label: 'Like ×10', req: { kind: 'like', count: 10 } },
+      { label: 'Like ×100', req: { kind: 'like', count: 100 } },
+      { label: 'Follow', req: { kind: 'follow' } },
+      { label: 'Share', req: { kind: 'share' } },
+      { label: 'Vào phòng', req: { kind: 'member' } },
+    ],
+  },
+  {
+    title: 'Quà',
+    items: [
+      { label: 'Tặng Rose', req: { kind: 'gift' } },
+      { label: 'Combo Rose ×50', req: { kind: 'combo', count: 50 } },
+      { label: 'Tặng quà lớn', req: { kind: 'bigGift' } },
+    ],
+  },
 ];
 
 export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatus: (s: HubStatus) => void }) {
@@ -56,29 +71,31 @@ export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatu
     <div className="space-y-4">
       <ErrorBox message={error} />
       <Card title="Bắn sự kiện giả">
-        <p className="mb-4 text-sm text-zinc-400">
-          Sự kiện giả đi qua đúng đường xử lý như sự kiện thật (luật chơi, hàng đợi, overlay). Có thể dùng song song khi
-          đang live thật.
+        <p className="mb-4 max-w-[70ch] text-[13px] text-ink-3">
+          Sự kiện giả đi qua đúng đường xử lý như sự kiện thật (luật chơi, hàng đợi, overlay) và có thể dùng song song
+          khi đang live.
         </p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          {BUTTONS.map((b) => (
-            <Button
-              key={b.label}
-              variant={b.variant ?? 'secondary'}
-              loading={busy === b.label}
-              onClick={() => void send(b.label, b.req)}
-            >
-              {b.label}
-            </Button>
+        <div className="space-y-3">
+          {GROUPS.map((g) => (
+            <div key={g.title} className="grid gap-2 sm:grid-cols-[96px_1fr] sm:items-center">
+              <span className="text-[12px] font-medium text-ink-3">{g.title}</span>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map((b) => (
+                  <Button key={b.label} loading={busy === b.label} onClick={() => void send(b.label, b.req)}>
+                    {b.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-        <form onSubmit={sendChat} className="mt-4 flex gap-2">
+        <form onSubmit={sendChat} className="mt-5 flex gap-2 border-t border-line pt-4">
           <input
             className={inputCls}
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={300}
-            placeholder="Nội dung bình luận tùy chọn…"
+            placeholder="Nội dung bình luận tự gõ…"
             aria-label="Nội dung bình luận"
           />
           <Button type="submit" variant="primary" loading={busy === 'text'} disabled={!text.trim()}>
@@ -95,7 +112,7 @@ export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatu
             onChange={(v) => void setAuto(v)}
             label={status.simulator.auto ? 'Đang chạy' : 'Tắt'}
           />
-          <label className="flex flex-1 items-center gap-3 text-sm">
+          <label className="flex flex-1 items-center gap-3 text-[13px] text-ink-2">
             Tần suất
             <input
               type="range"
@@ -108,7 +125,7 @@ export function SimulatorPage({ status, onStatus }: { status: HubStatus; onStatu
               onKeyUp={() => status.simulator.auto && void setAuto(true, rate)}
               className="flex-1"
             />
-            <span className="w-28 font-mono">{rate} sự kiện/giây</span>
+            <span className="tnum w-28 text-right text-ink">{rate} sự kiện/giây</span>
           </label>
         </div>
       </Card>

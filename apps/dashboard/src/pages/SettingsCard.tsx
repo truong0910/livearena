@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Settings } from '@livearena/shared';
 import { api, errorMessage } from '../api';
-import { Button, Card, ErrorBox, Toggle, inputCls } from '../components/ui';
+import { Button, Card, ErrorBox, Toggle, fieldLabelCls, inputCls } from '../components/ui';
 
 type NumericKey = Exclude<keyof Settings, 'bannedWords' | 'eventLog'>;
 
 const FIELDS: { key: NumericKey; label: string; hint: string }[] = [
-  { key: 'maxPlayers', label: 'Số nhân vật tối đa', hint: 'Khi đầy, người ít tương tác nhất rời sàn' },
-  { key: 'idleTimeoutSec', label: 'Rời sàn sau (giây)', hint: 'Không tương tác quá thời gian này sẽ mờ dần rồi rời sàn' },
-  { key: 'energyMax', label: 'Năng lượng để BÙNG NỔ', hint: 'Tổng like cần để đầy thanh' },
-  { key: 'boomSeconds', label: 'Thời gian BÙNG NỔ (giây)', hint: '' },
-  { key: 'maxActionsPerSec', label: 'Action tối đa / giây', hint: 'Giới hạn để overlay không bị quá tải' },
-  { key: 'maxRetries', label: 'Số lần tự kết nối lại', hint: 'Khi mất kết nối TikTok' },
+  { key: 'maxPlayers', label: 'Số nhân vật tối đa', hint: 'Khi đầy, người ít tương tác nhất rời sàn.' },
+  { key: 'idleTimeoutSec', label: 'Rời sàn sau (giây)', hint: 'Không tương tác quá lâu sẽ mờ dần rồi rời sàn.' },
+  { key: 'energyMax', label: 'Năng lượng để bùng nổ', hint: 'Tổng like cần để đầy thanh.' },
+  { key: 'boomSeconds', label: 'Thời gian bùng nổ (giây)', hint: '' },
+  { key: 'maxActionsPerSec', label: 'Action tối đa mỗi giây', hint: 'Giới hạn để overlay không quá tải.' },
+  { key: 'maxRetries', label: 'Số lần tự kết nối lại', hint: 'Khi mất kết nối TikTok.' },
 ];
 
 export function SettingsCard({ settings, onSaved }: { settings: Settings; onSaved: (s: Settings) => void }) {
@@ -50,38 +50,38 @@ export function SettingsCard({ settings, onSaved }: { settings: Settings; onSave
 
   return (
     <Card
-      title="Cài đặt chung & bộ lọc từ"
+      title="Cài đặt chung và bộ lọc từ"
       actions={
         <Button variant="primary" loading={busy} onClick={() => void save()}>
-          {saved ? 'Đã lưu ✓' : 'Lưu cài đặt'}
+          {saved ? 'Đã lưu' : 'Lưu cài đặt'}
         </Button>
       }
     >
       <ErrorBox message={error} />
-      <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-1 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {FIELDS.map((f) => (
-          <label key={f.key} className="text-sm">
-            <span className="font-semibold">{f.label}</span>
+          <label key={f.key} className="block space-y-1.5">
+            <span className={fieldLabelCls}>{f.label}</span>
             <input
               type="number"
-              className={`${inputCls} mt-1`}
+              className={`${inputCls} tnum`}
               value={form[f.key]}
               onChange={(e) => {
                 setForm({ ...form, [f.key]: Number(e.target.value) });
                 setSaved(false);
               }}
             />
-            {f.hint && <span className="mt-1 block text-xs text-zinc-500">{f.hint}</span>}
+            {f.hint && <span className="block text-[12px] text-ink-3">{f.hint}</span>}
           </label>
         ))}
       </div>
-      <label className="mt-4 block text-sm">
-        <span className="font-semibold">Từ cấm</span>
-        <span className="ml-2 text-xs text-zinc-500">
-          mỗi dòng một từ — bình luận chứa từ này sẽ không hiện trên overlay
+      <label className="mt-5 block space-y-1.5 border-t border-line pt-4">
+        <span className={fieldLabelCls}>Từ cấm</span>
+        <span className="block text-[12px] text-ink-3">
+          Mỗi dòng một từ. Bình luận chứa từ này vẫn hiện trong luồng sự kiện nhưng không lên overlay.
         </span>
         <textarea
-          className={`${inputCls} mt-1 h-28`}
+          className={`${inputCls} !h-28 py-2`}
           value={banned}
           onChange={(e) => {
             setBanned(e.target.value);
@@ -89,7 +89,7 @@ export function SettingsCard({ settings, onSaved }: { settings: Settings; onSave
           }}
         />
       </label>
-      <div className="mt-3">
+      <div className="mt-4">
         <Toggle
           checked={form.eventLog}
           onChange={(eventLog) => {

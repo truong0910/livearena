@@ -4,6 +4,7 @@ import { api, errorMessage, type GameInfo } from '../api';
 import { Button, Card, EmptyState, ErrorBox, Toggle, inputCls } from '../components/ui';
 import { RuleRow, defaultDo } from './RuleRow';
 import { SettingsCard } from './SettingsCard';
+import { IconPlus } from '../components/icons';
 
 function validate(rules: unknown): { ok: true; rules: RuleSet } | { ok: false; error: string } {
   const r = RuleSet.safeParse(rules);
@@ -120,8 +121,8 @@ export function RulesPage({
               role="tab"
               aria-selected={g.id === game}
               onClick={() => setGame(g.id)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
-                g.id === game ? 'bg-pink-600 text-white' : 'bg-zinc-800 text-zinc-300'
+              className={`h-8 rounded-ctl border px-3 text-[13px] font-medium transition-colors ${
+                g.id === game ? 'border-line-strong bg-raised text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
               }`}
             >
               {g.name}
@@ -129,10 +130,10 @@ export function RulesPage({
           ))}
         </div>
         <ErrorBox message={error} />
-        {!all && !error && <p className="text-sm text-zinc-400">Đang tải luật…</p>}
+        {!all && !error && <p className="text-[13px] text-ink-3">Đang tải luật…</p>}
         {all && jsonMode && (
           <textarea
-            className={`${inputCls} mt-2 h-96 font-mono text-xs`}
+            className={`${inputCls} mt-2 !h-96 py-2 font-mono !text-[12px]`}
             value={json}
             spellCheck={false}
             onChange={(e) => {
@@ -162,7 +163,8 @@ export function RulesPage({
                 update([...draft, { enabled: true, when: { type: 'chat' }, do: defaultDo(actions[0]!), cooldownSec: 0 }])
               }
             >
-              + Thêm luật
+              <IconPlus />
+              Thêm luật
             </Button>
           </div>
         )}

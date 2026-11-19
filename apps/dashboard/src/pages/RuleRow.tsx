@@ -1,5 +1,6 @@
 import type { Rule, RuleDo, RuleActionName } from '@livearena/shared';
 import { Button, Toggle, inputCls } from '../components/ui';
+import { IconClose } from '../components/icons';
 
 export const EVENT_LABEL = {
   chat: 'Bình luận',
@@ -64,10 +65,10 @@ export function RuleRow({
   };
 
   return (
-    <div className={`rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 ${rule.enabled ? '' : 'opacity-60'}`}>
+    <div className={`rounded-ctl border border-line bg-bg px-3 py-2.5 ${rule.enabled ? '' : 'opacity-55'}`}>
       <div className="flex flex-wrap items-center gap-3">
         <Toggle checked={rule.enabled} onChange={(enabled) => onChange({ ...rule, enabled })} label="" />
-        <span className="text-sm text-zinc-400">Khi</span>
+        <span className="text-[13px] text-ink-3">Khi</span>
         <select
           className={small}
           value={w.type}
@@ -82,8 +83,8 @@ export function RuleRow({
         </select>
         {w.type === 'chat' && (
           <input
-            className={`${inputCls} !w-56`}
-            placeholder="khớp regex, vd ^!nhay (trống = mọi bình luận)"
+            className={`${inputCls} !w-60`}
+            placeholder="vd ^!nhay · trống = mọi bình luận"
             value={w.textMatches ?? ''}
             onChange={(e) => setWhen({ textMatches: e.target.value })}
             aria-label="Nội dung khớp"
@@ -98,7 +99,7 @@ export function RuleRow({
               onChange={(e) => setWhen({ giftName: e.target.value })}
               aria-label="Tên quà"
             />
-            <label className="flex items-center gap-1 text-sm text-zinc-400">
+            <label className="flex items-center gap-1 text-[13px] text-ink-3">
               ≥
               <input
                 type="number"
@@ -112,7 +113,7 @@ export function RuleRow({
             </label>
           </>
         )}
-        <span className="text-sm text-zinc-400">thì</span>
+        <span className="text-[13px] text-ink-3">thì</span>
         <select
           className={`${inputCls} !w-48`}
           value={d.action}
@@ -140,7 +141,7 @@ export function RuleRow({
           </select>
         )}
         {d.action === 'addEnergy' && (
-          <label className="flex items-center gap-1 text-sm text-zinc-400">
+          <label className="flex items-center gap-1 text-[13px] text-ink-3">
             +
             <input
               type="number"
@@ -161,7 +162,7 @@ export function RuleRow({
           />
         )}
         {d.action === 'spotlight' && (
-          <label className="flex items-center gap-1 text-sm text-zinc-400">
+          <label className="flex items-center gap-1 text-[13px] text-ink-3">
             <input
               type="number"
               min={1}
@@ -175,7 +176,7 @@ export function RuleRow({
           </label>
         )}
         <label
-          className="ml-auto flex items-center gap-1 text-sm text-zinc-400"
+          className="ml-auto flex items-center gap-1 text-[13px] text-ink-3"
           title="Mỗi người xem chỉ kích hoạt lại sau N giây"
         >
           Cooldown
@@ -190,7 +191,7 @@ export function RuleRow({
           s
         </label>
         <Button variant="ghost" onClick={onDelete} aria-label="Xóa luật">
-          ✕
+          <IconClose />
         </Button>
       </div>
     </div>

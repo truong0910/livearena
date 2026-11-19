@@ -1,9 +1,94 @@
 @import 'tailwindcss';
 
+/*
+ * LiveArena dashboard — phòng máy phát sóng.
+ * Nền graphite trung tính; giao diện gần như đơn sắc.
+ * Đỏ "tally" CHỈ dùng cho trạng thái ĐANG LIVE. Xanh lam trầm cho hành động chính.
+ * Cam đất cho cảnh báo/lỗi (không tranh màu với đèn LIVE).
+ */
+@theme {
+  --color-bg: #111213;
+  --color-panel: #18191b;
+  --color-raised: #202124;
+  --color-line: #2a2c30;
+  --color-line-strong: #3b3e43;
+  --color-ink: #ebe9e6;
+  --color-ink-2: #aeaca8;
+  --color-ink-3: #8a8884;
+  --color-action: #3f6db5;
+  --color-action-hover: #4a7ac4;
+  --color-action-ink: #9dbbea;
+  --color-tally: #e5484d;
+  --color-tally-dim: #3a1d1f;
+  --color-warn: #d98a3a;
+  --color-warn-dim: #2c2117;
+  --color-ok: #5fae84;
+
+  --font-sans: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+
+  --radius-ctl: 5px;
+  --radius-panel: 8px;
+}
+
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-action) 45%, transparent);
+  color: #fff;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-action-ink);
+}
+
+::placeholder {
+  color: var(--color-ink-3);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-action-ink);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
 input[type='range'] {
-  accent-color: #ec4899;
+  accent-color: var(--color-action);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tally-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tally-wait {
+    animation: tally-breathe 1.4s ease-in-out infinite;
+  }
 }

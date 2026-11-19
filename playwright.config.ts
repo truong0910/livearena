@@ -26,7 +26,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--ignore-gpu-blocklist', '--enable-gpu'] } },
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: { args: ['--ignore-gpu-blocklist', '--enable-gpu'] },
+      },
     },
   ],
 });

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import { LIVE_EVENT_TYPES, type LiveEvent, type LiveEventType } from '@livearena/shared';
 import type { FeedItem } from '../useLive';
-import { Button, Card, EmptyState, Toggle } from '../components/ui';
+import { Button, Card, EmptyState, Tag, Toggle } from '../components/ui';
 
 const TYPE_LABEL: Record<LiveEventType, string> = {
-  chat: '💬 Bình luận',
-  gift: '🎁 Quà',
-  like: '❤️ Like',
-  follow: '➕ Follow',
-  share: '↗ Share',
-  member: '👋 Vào phòng',
-  roomStats: '👀 Người xem',
-  streamEnd: '⏹ Kết thúc',
+  chat: 'Bình luận',
+  gift: 'Quà',
+  like: 'Like',
+  follow: 'Follow',
+  share: 'Chia sẻ',
+  member: 'Vào phòng',
+  roomStats: 'Người xem',
+  streamEnd: 'Kết thúc',
 };
 
 function detail(e: LiveEvent): string {
@@ -30,6 +30,11 @@ function detail(e: LiveEvent): string {
       return '';
   }
 }
+
+const chipCls = (on: boolean) =>
+  `h-7 rounded-ctl border px-2.5 text-[12px] font-medium transition-colors ${
+    on ? 'border-line-strong bg-raised text-ink' : 'border-line text-ink-3 hover:text-ink-2'
+  }`;
 
 export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: () => void }) {
   const [types, setTypes] = useState<Set<LiveEventType>>(
@@ -61,13 +66,13 @@ export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: (
 
   return (
     <Card
-      title="Sự kiện real-time"
+      title="Luồng sự kiện"
       actions={
         <>
           <Toggle
             checked={paused}
             onChange={togglePause}
-            label={paused ? `Đã tạm dừng${newCount ? ` (+${newCount} mới)` : ''}` : 'Tạm dừng cuộn'}
+            label={paused ? `Đã tạm dừng${newCount ? ` · ${newCount} mới` : ''}` : 'Tạm dừng'}
           />
           <Button variant="ghost" onClick={onClear} disabled={!events.length}>
             Xóa
@@ -75,21 +80,15 @@ export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: (
         </>
       }
     >
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Lọc theo loại">
+      <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo loại">
         {LIVE_EVENT_TYPES.map((t) => (
-          <button
-            key={t}
-            onClick={() => toggleType(t)}
-            aria-pressed={types.has(t)}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-              types.has(t) ? 'border-pink-500 bg-pink-500/20 text-pink-100' : 'border-zinc-700 text-zinc-400'
-            }`}
-          >
+          <button key={t} onClick={() => toggleType(t)} aria-pressed={types.has(t)} className={chipCls(types.has(t))}>
             {TYPE_LABEL[t]}
           </button>
         ))}
+        <span className="mx-1 h-4 w-px bg-line" aria-hidden />
         <select
-          className="rounded-full border border-zinc-700 bg-zinc-950 px-3 py-1 text-xs"
+          className="h-7 rounded-ctl border border-line bg-bg px-2 text-[12px] text-ink-2"
           value={source}
           onChange={(e) => setSource(e.target.value as typeof source)}
           aria-label="Lọc theo nguồn"
@@ -101,34 +100,33 @@ export function EventsPage({ events, onClear }: { events: FeedItem[]; onClear: (
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState title="Chưa có sự kiện" hint="Kết nối TikTok LIVE hoặc dùng mục Giả lập để tạo sự kiện thử." />
+        <EmptyState title="Chưa có sự kiện" hint="Kết nối TikTok LIVE hoặc dùng màn Giả lập để tạo sự kiện thử." />
       ) : (
-        <ul
-          className="max-h-[65vh] divide-y divide-zinc-800 overflow-y-auto rounded-xl border border-zinc-800"
-          data-testid="event-feed"
-        >
+        <ul className="max-h-[68vh] overflow-y-auto rounded-ctl border border-line" data-testid="event-feed">
           {visible.map(({ event: e, filtered }) => (
-            <li key={e.id} className={`flex items-start gap-3 px-3 py-2 text-sm ${filtered ? 'opacity-50' : ''}`}>
-              <span className="w-16 shrink-0 font-mono text-xs text-zinc-500">
+            <li
+              key={e.id}
+              className={`grid grid-cols-[64px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-line px-3 py-2 text-[13px] last:border-b-0 sm:grid-cols-[64px_84px_minmax(0,1fr)_auto] ${
+                filtered ? 'opacity-50' : ''
+              }`}
+            >
+              <span className="tnum font-mono text-[11px] text-ink-3">
                 {new Date(e.ts).toLocaleTimeString('vi-VN')}
               </span>
-              <span
-                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                  e.source === 'tiktok' ? 'bg-cyan-900 text-cyan-200' : 'bg-violet-900 text-violet-200'
-                }`}
-              >
-                {e.source === 'tiktok' ? 'TikTok' : 'Giả lập'}
-              </span>
-              <span className="w-28 shrink-0 text-zinc-300">{TYPE_LABEL[e.type]}</span>
-              <span className="min-w-0 flex-1 break-words">
+              <span className="hidden text-ink-2 sm:inline">{TYPE_LABEL[e.type]}</span>
+              <span className="min-w-0 break-words text-ink">
+                <span className="mr-2 text-ink-2 sm:hidden">{TYPE_LABEL[e.type]}</span>
                 {'user' in e && (
-                  <b className="mr-2">
-                    {e.user.nickname} <span className="font-normal text-zinc-500">@{e.user.uniqueId}</span>
-                  </b>
+                  <span className="mr-2 font-medium">
+                    {e.user.nickname} <span className="font-normal text-ink-3">@{e.user.uniqueId}</span>
+                  </span>
                 )}
-                {detail(e)}
-                {filtered && <span className="ml-2 rounded bg-red-900 px-1.5 text-xs text-red-200">Đã lọc từ cấm</span>}
+                <span className="text-ink-2">{detail(e)}</span>
+                {filtered && <span className="ml-2 text-[12px] text-warn">· đã lọc từ cấm</span>}
               </span>
+              <Tag tone={e.source === 'tiktok' ? 'neutral' : 'quiet'}>
+                {e.source === 'tiktok' ? 'TikTok' : 'Giả lập'}
+              </Tag>
             </li>
           ))}
         </ul>
