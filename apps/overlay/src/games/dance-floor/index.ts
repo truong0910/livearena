@@ -43,7 +43,7 @@ export class DanceFloorGame implements Game {
     this.config = ctx.config;
     this.art = createArt(app.renderer);
     const transparent = ctx.params.get('transparent') === '1';
-    this.backdrop = new Backdrop(this.art, ctx.width, ctx.height, transparent);
+    this.backdrop = new Backdrop(this.art, app.renderer, ctx.width, ctx.height, transparent);
     this.hud = new Hud(ctx.width);
     this.fireworks = new Fireworks(this.art.particle);
     this.dim.rect(-ctx.width, -ctx.height, ctx.width * 3, ctx.height * 3).fill(0x000000);
@@ -195,9 +195,12 @@ export class DanceFloorGame implements Game {
         this.spot = null;
         this.hud.showSpotlight(null);
       } else {
-        tx = d.root.x;
-        ty = d.root.y - 120 * d.root.scale.y;
         ts = SPOT_ZOOM;
+        // Giữ khung zoom nằm trọn trong sân khấu 1080×1920 (không lộ mép ngoài nền khi người tặng đứng sát biên).
+        const halfW = width / 2 / ts;
+        const halfH = height / 2 / ts;
+        tx = Math.min(width - halfW, Math.max(halfW, d.root.x));
+        ty = Math.min(height - halfH, Math.max(halfH, d.root.y - 120 * d.root.scale.y));
         this.glow.position.set(d.root.x, d.root.y);
         this.glow.scale.set(d.root.scale.x);
       }
@@ -207,6 +210,8 @@ export class DanceFloorGame implements Game {
     this.world.pivot.y += (ty - this.world.pivot.y) * k;
     this.world.scale.set(this.world.scale.x + (ts - this.world.scale.x) * k);
     this.dim.alpha += ((this.spot ? 0.55 : 0) - this.dim.alpha) * k;
+    // Lớp phủ toàn màn hình vẫn tốn fill-rate dù alpha = 0 → tắt hẳn khi không dùng.
+    this.dim.visible = this.dim.alpha > 0.01;
     this.glow.visible = this.spot !== null;
   }
 

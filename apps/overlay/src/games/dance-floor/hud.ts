@@ -92,11 +92,28 @@ export class Hud {
     return this.boomLeft > 0;
   }
 
+  /**
+   * Gom cập nhật top 3: mỗi lần đổi chữ là một lần vẽ lại canvas + tải texture lên GPU,
+   * nên một loạt quà liên tiếp chỉ vẽ lại tối đa mỗi 400ms và chỉ dòng nào thực sự đổi.
+   */
   setTop(entries: TopEntry[]): void {
+    this.pendingTop = entries;
+  }
+
+  private pendingTop: TopEntry[] | null = null;
+  private topCooldown = 0;
+
+  private flushTop(dtMs: number): void {
+    this.topCooldown -= dtMs;
+    if (!this.pendingTop || this.topCooldown > 0) return;
+    const entries = this.pendingTop;
+    this.pendingTop = null;
+    this.topCooldown = 400;
     this.topPanel.visible = entries.length > 0;
     for (let i = 0; i < 3; i++) {
       const e = entries[i];
-      this.topRows[i]!.text = e ? `${clip(e.user.nickname, 14)}  ◆ ${e.diamonds.toLocaleString('vi-VN')}` : '';
+      const text = e ? `${clip(e.user.nickname, 14)}  ◆ ${e.diamonds.toLocaleString('vi-VN')}` : '';
+      if (this.topRows[i]!.text !== text) this.topRows[i]!.text = text;
     }
   }
 
@@ -106,6 +123,7 @@ export class Hud {
   }
 
   update(dtMs: number, timeSec: number): void {
+    this.flushTop(dtMs);
     this.tipTimer += dtMs;
     if (this.tipTimer > 4000) {
       this.tipTimer = 0;

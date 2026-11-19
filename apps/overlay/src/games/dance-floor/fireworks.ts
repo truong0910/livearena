@@ -1,6 +1,7 @@
 import { Particle, ParticleContainer, type Texture } from 'pixi.js';
 
-const MAX_PARTICLES = 6000;
+/** Đủ cho ~20 pháo hoa cỡ vừa cùng lúc; ParticleContainer tải toàn bộ pool lên GPU mỗi khung nên không để thừa. */
+const MAX_PARTICLES = 4000;
 const MAX_ROCKETS = 40;
 const GRAVITY = 420; // px/s²
 
@@ -48,7 +49,8 @@ export class Fireworks {
     });
     this.container.blendMode = 'add';
     for (let i = 0; i < MAX_PARTICLES; i++) {
-      const p = new Particle({ texture, anchorX: 0.5, anchorY: 0.5, alpha: 0 });
+      // Hạt rảnh có kích thước 0 → GPU không tô điểm ảnh nào cho nó (alpha 0 vẫn tốn fill-rate).
+      const p = new Particle({ texture, anchorX: 0.5, anchorY: 0.5, alpha: 0, scaleX: 0, scaleY: 0 });
       this.container.addParticle(p);
       this.slots.push({ p, vx: 0, vy: 0, life: 0, maxLife: 1, drag: 0 });
       this.free.push(i);
@@ -125,6 +127,7 @@ export class Fireworks {
       s.life -= dt;
       if (s.life <= 0) {
         s.p.alpha = 0;
+        s.p.scaleX = s.p.scaleY = 0;
         this.free.push(i);
         continue;
       }

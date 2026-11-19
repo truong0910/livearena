@@ -1,12 +1,14 @@
 // Pixi v8 chỉ tự nạp phần lõi; đăng ký tường minh các render pipe mà game dùng.
 import 'pixi.js/graphics';
 import 'pixi.js/text';
+import 'pixi.js/text-bitmap';
 import 'pixi.js/particle-container';
 import { Application, Text } from 'pixi.js';
 import { findGame } from '@livearena/shared';
 import { AvatarCache } from './avatars';
 import { GAME_REGISTRY } from './games/registry';
 import { OverlaySocket, type SocketState } from './net';
+import { adaptiveQuality } from './quality';
 import { SoundFx } from './sound';
 import { HEIGHT, WIDTH, type Game, type GameContext } from './types';
 
@@ -49,8 +51,10 @@ async function main(): Promise<void> {
     height: HEIGHT,
     background: '#0b0618',
     backgroundAlpha: transparent ? 0 : 1,
-    antialias: true,
+    // MSAA trên canvas 1080×1920 tốn fill-rate GPU nặng; đồ họa đã được nướng sẵn có khử răng cưa.
+    antialias: false,
     preference: 'webgl',
+    powerPreference: 'high-performance',
     resolution: 1,
   });
   const stage = document.getElementById('stage')!;
@@ -69,9 +73,10 @@ async function main(): Promise<void> {
   };
   const game: Game = await load();
   await game.init(app, ctx);
+  const quality = params.get('quality') === 'full' ? { level: () => 1 } : adaptiveQuality(app, WIDTH, HEIGHT);
 
   let socketState: SocketState = 'connecting';
-  if (debug) setupDebug(app, game, () => socketState);
+  if (debug) setupDebug(app, game, () => socketState, quality.level);
 
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const url = `${proto}://${location.host}/ws?role=overlay&game=${encodeURIComponent(gameId)}&token=${encodeURIComponent(token)}`;
@@ -101,7 +106,7 @@ async function main(): Promise<void> {
   }).start();
 }
 
-function setupDebug(app: Application, game: Game, state: () => SocketState): void {
+function setupDebug(app: Application, game: Game, state: () => SocketState, quality: () => number): void {
   const fps = new Text({
     text: 'FPS',
     style: { fontFamily: 'monospace', fontSize: 28, fill: '#00ff88', stroke: { color: '#000', width: 4 } },
@@ -115,15 +120,21 @@ function setupDebug(app: Application, game: Game, state: () => SocketState): voi
     acc += t.deltaMS;
     if (acc < 500) return;
     acc = 0;
-    fps.text = `FPS ${app.ticker.FPS.toFixed(0)} · ${state()}`;
+    fps.text = `FPS ${app.ticker.FPS.toFixed(0)} · ${Math.round(quality() * 100)}% · ${state()}`;
   });
   window.__LA_DEBUG__ = {
     game: game.id,
+    // Chỉ khi ?debug=1: cho phép đo hiệu năng từng lớp từ devtools/Playwright.
+    app,
+    instance: game,
     get fps() {
       return app.ticker.FPS;
     },
     get connection() {
       return state();
+    },
+    get quality() {
+      return quality();
     },
     get state() {
       return game.debugState?.() ?? {};

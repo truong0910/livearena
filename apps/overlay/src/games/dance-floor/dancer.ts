@@ -1,4 +1,4 @@
-import { Container, Sprite, Text, type Texture } from 'pixi.js';
+import { BitmapText, Container, Sprite, type Texture } from 'pixi.js';
 import type { DanceStyle, LiveUser } from '@livearena/shared';
 import type { Art } from './art';
 
@@ -70,7 +70,9 @@ export class Dancer {
     this.crown.position.set(0, -272);
     this.crown.visible = false;
     this.body.addChild(this.legL, this.legR, this.armL, this.armR, torso, this.head, this.crown, this.star);
-    const name = new Text({
+    // BitmapText: mọi tên dùng chung một atlas phông chữ (sinh glyph theo nhu cầu, kể cả tiếng Việt)
+    // thay vì mỗi tên một texture riêng → không cắt batch.
+    const name = new BitmapText({
       text: clip(user.nickname, 14),
       style: {
         fontFamily: 'system-ui, "Segoe UI", sans-serif',
